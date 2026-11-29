@@ -1,7 +1,7 @@
 ---
 title: "Mapping stand susceptibility to spruce beetle outbreaks across Alaska using Sentinel-1 radar backscatter"
 filters:
-  - ../05.scripts/strip-title.lua
+  - ../02.inputs/strip-title.lua
 keywords:
   - spruce beetle
   - Dendroctonus rufipennis
