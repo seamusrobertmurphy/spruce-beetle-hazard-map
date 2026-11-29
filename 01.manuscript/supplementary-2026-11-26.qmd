@@ -45,34 +45,42 @@ knitr::opts_knit$set(root.dir = here::here())
 # 90 m. Terms checked against the literature in 05.tasks/session-4/flowchart-terms-sar.md.
 # labels row 1 only
 who <- "COPERNICUS/S1_GRD, preprocessed with ESA's Sentinel-1 Toolbox (S1TBX)"
-st <- tibble::tibble(
-  lab = c(
-    "Orbit file\napplied", "Thermal noise removal\n(from July 2015)", "Radiometric\ncalibration to σ⁰", "Range-Doppler\nterrain correction",
-    "Aggregated to 80 m,\nnearest neighbour\nresampling to 90 m", "Additional border\nnoise correction", "Radiometric slope\ncorrection to γ⁰,\nvolume scattering\nmodel, layover and\nshadow masked",
-    "Incidence angle\nnormalization\nto 38°", "Temporal mean\nin linear power,\nthen dB"
-  ),
-  row = rep(1:2, c(4, 5))
-) |>
+st <- tibble::tibble(lab = c(
+  "Orbit file\napplied", "Thermal noise removal\n(from July 2015)",
+  "Radiometric\ncalibration to σ⁰", "Range-Doppler\nterrain correction",
+  "Aggregated to 80 m,\nnearest neighbour\nresampling to 90 m",
+  "Additional border\nnoise correction",
+  "Radiometric slope\ncorrection to γ⁰,\nvolume scattering\nmodel, layover and\nshadow masked",
+  "Incidence angle\nnormalization\nto 38°",
+  "Temporal mean\nin linear power,\nthen dB"), row = rep(1:2, c(4, 5))) |>
   dplyr::mutate(k = dplyr::row_number(), n = dplyr::n(), .by = row) |>
-  dplyr::mutate(
-    w = (15.9 - (n - 1) * 0.4) / n, x0 = 0.05 + (k - 1) * (w + 0.4), x1 = x0 + w, y0 = ifelse(row == 1, 2.95, 0.6), y1 = ifelse(row == 1, 4.35, 2.35),
-    # the blue of the radar and the slate of the benchmarks in Figure 2
-    line = ifelse(row == 2, "#2563EB", "#64748B")
-  )
+  dplyr::mutate(w = (15.9 - (n - 1) * 0.4) / n, x0 = 0.05 + (k - 1) * (w + 0.4), x1 = x0 + w,
+                y0 = ifelse(row == 1, 2.95, 0.6), y1 = ifelse(row == 1, 4.35, 2.35),
+                # the blue of the radar and the slate of the benchmarks in Figure 2
+                line = ifelse(row == 2, "#2563EB", "#64748B"))
 # the span of the toolbox steps
 gr <- dplyr::summarise(dplyr::filter(st, row == 1), x0 = min(x0), x1 = max(x1))
 # the arrows inside each row
 step <- dplyr::filter(st, k < n)
 # row 1 into row 2
-turn <- data.frame(x = c((st$x0[4] + st$x1[4]) / 2, (st$x0[4] + st$x1[4]) / 2, (st$x0[5] + st$x1[5]) / 2, (st$x0[5] + st$x1[5]) / 2), y = c(2.95, 2.65, 2.65, 2.35))
+turn <- data.frame(x = c((st$x0[4] + st$x1[4]) / 2, (st$x0[4] + st$x1[4]) / 2,
+                         (st$x0[5] + st$x1[5]) / 2, (st$x0[5] + st$x1[5]) / 2),
+                   y = c(2.95, 2.65, 2.65, 2.35))
 f <- 8 / .pt
 ggplot() +
-  geom_segment(data = step, aes(x = x1, xend = x1 + 0.4, y = (y0 + y1) / 2, yend = (y0 + y1) / 2), linewidth = 0.35, colour = "grey15", arrow = arrow(length = unit(1.2, "mm"), type = "closed")) +
-  geom_path(data = turn, aes(x, y), linewidth = 0.35, colour = "grey15", arrow = arrow(length = unit(1.2, "mm"), type = "closed")) +
-  geom_rect(data = st, aes(xmin = x0, xmax = x1, ymin = y0, ymax = y1, colour = I(line)), fill = "white", linewidth = 0.5) +
-  geom_text(data = st, aes((x0 + x1) / 2, (y0 + y1) / 2, label = lab), size = f, lineheight = 0.9, family = "Arial") +
-  annotate("segment", x = gr$x0, xend = gr$x1, y = 4.5, yend = 4.5, linewidth = 0.5, colour = "#64748B") +
-  annotate("text", x = (gr$x0 + gr$x1) / 2, y = 4.75, label = who, size = f, fontface = "italic", family = "Arial") +
+  geom_segment(data = step, aes(x = x1, xend = x1 + 0.4, y = (y0 + y1) / 2, yend = (y0 + y1) / 2),
+               linewidth = 0.35, colour = "grey15",
+               arrow = arrow(length = unit(1.2, "mm"), type = "closed")) +
+  geom_path(data = turn, aes(x, y), linewidth = 0.35, colour = "grey15",
+            arrow = arrow(length = unit(1.2, "mm"), type = "closed")) +
+  geom_rect(data = st, aes(xmin = x0, xmax = x1, ymin = y0, ymax = y1, colour = I(line)),
+            fill = "white", linewidth = 0.5) +
+  geom_text(data = st, aes((x0 + x1) / 2, (y0 + y1) / 2, label = lab), size = f, lineheight = 0.9,
+            family = "Arial") +
+  annotate("segment", x = gr$x0, xend = gr$x1, y = 4.5, yend = 4.5, linewidth = 0.5,
+           colour = "#64748B") +
+  annotate("text", x = (gr$x0 + gr$x1) / 2, y = 4.75, label = who, size = f, fontface = "italic",
+           family = "Arial") +
   coord_fixed(xlim = c(0, 16), ylim = c(0.35, 5.1), expand = FALSE) +
   theme_void(base_family = "Arial")
 ```
@@ -82,19 +90,23 @@ Alt text: Two rows of nine boxes in processing order, the four Sentinel-1 Toolbo
 ```{r}
 #| label: tbl-coverage
 #| echo: true
-#| tbl-cap: "Survey coverage and area under the curve (AUC) of the three survey regions and Copper River basin, with years flown as the median 2016–2024 survey years per sampled cell."
+#| tbl-cap: "Survey coverage and area under the curve (AUC) of the three survey regions and Copper
+#|   River basin, with years flown as the median 2016–2024 survey years per sampled cell."
 # Read from the tables the manuscript's chunks save, so the supplement renders after the manuscript.
 ra <- as.matrix(read.csv("03.outputs/statewide_regions.csv", row.names = 1))
 sc <- as.matrix(read.csv("03.outputs/survey_coverage.csv", row.names = 1))
 op <- as.matrix(read.csv("03.outputs/optical_regions.csv", row.names = 1))
 nd <- as.matrix(read.csv("03.outputs/nidrm_comparison.csv", row.names = 1))
-rg <- c(kenai = "Kenai Peninsula", matsu = "Matanuska-Susitna Borough", interior = "Interior", copper = "Copper River basin, set apart")
-tb <- data.frame(
-  Region = unname(rg), Attacked = format(ra["dead", names(rg)], big.mark = "\u2009"), Unattacked = format(ra["living", names(rg)], big.mark = "\u2009"),
-  `Years flown, attacked` = sprintf("%g", sc["years_flown_attacked", names(rg)]), `Years flown, unattacked` = sprintf("%g", sc["years_flown_unattacked", names(rg)]),
-  `AUC, VV` = sprintf("%.2f", ra["AUC_VV", names(rg)]), `AUC, red` = sprintf("%.2f", op["AUC_red", names(rg)]), `AUC, hazard map` = sprintf("%.2f", nd["AUC_loss", names(rg)]),
-  check.names = FALSE
-)
+rg <- c(kenai = "Kenai Peninsula", matsu = "Matanuska-Susitna Borough", interior = "Interior",
+        copper = "Copper River basin, set apart")
+tb <- data.frame(Region = unname(rg), Attacked = format(ra["dead", names(rg)], big.mark = "\u2009"),
+                 Unattacked = format(ra["living", names(rg)], big.mark = "\u2009"),
+                 `Years flown, attacked` = sprintf("%g", sc["years_flown_attacked", names(rg)]),
+                 `Years flown, unattacked` = sprintf("%g", sc["years_flown_unattacked", names(rg)]),
+                 `AUC, VV` = sprintf("%.2f", ra["AUC_VV", names(rg)]),
+                 `AUC, red` = sprintf("%.2f", op["AUC_red", names(rg)]),
+                 `AUC, hazard map` = sprintf("%.2f", nd["AUC_loss", names(rg)]),
+                 check.names = FALSE)
 ft <- flextable::flextable(tb) |>
   flextable::fontsize(size = 11, part = "all") |>
   flextable::align(align = "center", part = "header") |>
@@ -116,11 +128,11 @@ stand_acc <- stand_acc[stand_acc$design == "VV_2014" & stand_acc$set == "trainin
 fit_tab <- read.csv("03.outputs/diagnostics_fit.csv")
 # the row label of the resubmitted file of 2026-10-25
 fit_tab$model <- sub("^Temporal network.*", "Temp network, blind crown folds", fit_tab$model)
+# the logistic fits take the RMSE ratio and bias of the five spatial folds of the main text,
+# written by the fit-folds chunk of the manuscript; the network keeps its own folds
 fit_folds <- read.csv("03.outputs/diagnostics_fit_folds.csv")
 ff <- match(fit_tab$model, fit_folds$model)
 fit_tab$ratio <- ifelse(is.na(ff), fit_tab$ratio, fit_folds$ratio[ff])
-# the logistic fits take the RMSE ratio and bias of the five spatial folds of the main text,
-# written by the fit-folds chunk of the manuscript; the network keeps its own folds
 fit_tab$U_bias <- ifelse(is.na(ff), fit_tab$U_bias, fit_folds$U_bias[ff])
 ```
 
@@ -152,16 +164,28 @@ The folds were the five spatial folds of the main text, each about 10 km of the 
 ```{r}
 #| label: tbl-fit
 #| echo: true
-#| tbl-cap: "Fit and overfitting diagnostics of the logistic fits and the crown-label network, with Nagelkerke's R², root mean square error (RMSE), relative RMSE (rRMSE), mean absolute error (MAE), RMSE ratio overfitted above 1.1 (Valbuena et al. 2017; Murphy et al. 2026) and residual autocorrelation (Moran's I) (* p ≤ 0.05, ** p ≤ 0.01, *** p ≤ 0.001, **** p ≤ 0.0001)."
+#| tbl-cap: "Fit and overfitting diagnostics of the logistic fits and the crown-label network, with
+#|   Nagelkerke's R², root mean square error (RMSE), relative RMSE (rRMSE), mean absolute error
+#|   (MAE), RMSE ratio overfitted above 1.1 (Valbuena et al. 2017; Murphy et al. 2026) and residual
+#|   autocorrelation (Moran's I) (* p ≤ 0.05, ** p ≤ 0.01, *** p ≤ 0.001, **** p ≤ 0.0001)."
 # Read from the table the diagnostics chunk of the manuscript saves; moved whole from the main text
 # on 2026-11-19 under decision 26.
-stars <- function(p) ifelse(is.na(p), "", ifelse(p <= 0.0001, "****", ifelse(p <= 0.001, "***", ifelse(p <= 0.01, "**", ifelse(p <= 0.05, "*", "")))))
-tf <- data.frame(
-  Model = fit_tab$model, n = format(fit_tab$n, big.mark = "\u2009"), `R²` = ifelse(is.na(fit_tab$R2), "", paste0(sprintf("%.3f", fit_tab$R2), stars(fit_tab$p_R2))),
-  `Hosmer-Lemeshow` = ifelse(is.na(fit_tab$HL), "", paste0(sprintf("%.0f", fit_tab$HL), stars(fit_tab$p_HL))), Brier = sprintf("%.3f", fit_tab$Brier), RMSE = sprintf("%.3f", fit_tab$RMSE),
-  `rRMSE (%)` = sprintf("%.1f", fit_tab$rRMSE), MAE = sprintf("%.3f", fit_tab$MAE), `RMSE ratio` = sprintf("%.2f", fit_tab$ratio), `Theil's U bias` = sprintf("%.3f", fit_tab$U_bias),
-  `Moran's I` = paste0(sprintf("%.3f", fit_tab$I), stars(fit_tab$p_I)), `Durbin-Watson` = sprintf("%.2f", fit_tab$DW), check.names = FALSE
-)
+stars <- function(p) ifelse(is.na(p), "",
+                            ifelse(p <= 0.0001, "****",
+                                   ifelse(p <= 0.001, "***",
+                                          ifelse(p <= 0.01, "**", ifelse(p <= 0.05, "*", "")))))
+tf <- data.frame(Model = fit_tab$model, n = format(fit_tab$n, big.mark = "\u2009"),
+                 `R²` = ifelse(is.na(fit_tab$R2), "",
+                               paste0(sprintf("%.3f", fit_tab$R2), stars(fit_tab$p_R2))),
+                 `Hosmer-Lemeshow` = ifelse(is.na(fit_tab$HL), "",
+                                            paste0(sprintf("%.0f", fit_tab$HL),
+                                                   stars(fit_tab$p_HL))),
+                 Brier = sprintf("%.3f", fit_tab$Brier), RMSE = sprintf("%.3f", fit_tab$RMSE),
+                 `rRMSE (%)` = sprintf("%.1f", fit_tab$rRMSE), MAE = sprintf("%.3f", fit_tab$MAE),
+                 `RMSE ratio` = sprintf("%.2f", fit_tab$ratio),
+                 `Theil's U bias` = sprintf("%.3f", fit_tab$U_bias),
+                 `Moran's I` = paste0(sprintf("%.3f", fit_tab$I), stars(fit_tab$p_I)),
+                 `Durbin-Watson` = sprintf("%.2f", fit_tab$DW), check.names = FALSE)
 ft_fit <- flextable::flextable(tf) |>
   flextable::fontsize(size = 11, part = "all") |>
   flextable::align(align = "center", part = "header") |>
@@ -181,7 +205,8 @@ Canopy height was read as a surface model less the 10 m terrain model of the Uni
 ```{r}
 #| label: tbl-steps
 #| echo: true
-#| tbl-cap: "Data, dates, operation and output of each step, with separability index (M) and decibels (dB)."
+#| tbl-cap: "Data, dates, operation and output of each step, with separability index (M) and
+#|   decibels (dB)."
 # Read from the tables the manuscript's chunks save, so the supplement renders after the manuscript.
 sw <- read.csv("03.outputs/statewide_strip.csv")
 fg <- as.matrix(read.csv("03.outputs/fia_ground.csv", row.names = 1))
@@ -194,27 +219,43 @@ steps <- data.frame(
   Step = c("1. Mean backscatter", "2. Training", "3. Prediction", "4. Validation", "5. Comparison"),
   Data = c(
     "Sentinel-1 C-band VV backscatter, every interferometric wide swath scene over Alaska",
-    paste0("Reference data, the severity map of Zwieback et al. (2024), ", fmt_n(sw$n_dead), " attacked and ", fmt_n(sw$n_alive), " unattacked cells of 90 m"),
-    "Mean backscatter; conifer top cover of 5% or more, or a LANDFIRE spruce type where it held no data west of 141° W",
-    paste0("Validation data, the aerial detection survey in three regions, the Copper River basin set apart, and ", fmt_n(sum(fg["plots", c("kenai", "matsu", "interior")])), " inventory plots with white spruce in the same regions"),
-    "PALSAR-2 L-band HV and HH; change in Sentinel-1 VV; Sentinel-2 red, band 12 and NDVI; Forest Service hazard map"
+    paste0("Reference data, the severity map of Zwieback et al. (2024), ", fmt_n(sw$n_dead),
+           " attacked and ", fmt_n(sw$n_alive), " unattacked cells of 90 m"),
+    paste("Mean backscatter; conifer top cover of 5% or more, or a LANDFIRE spruce type where it",
+          "held no data west of 141° W"),
+    paste0("Validation data, the aerial detection survey in three regions, ",
+           "the Copper River basin set apart, and ",
+           fmt_n(sum(fg["plots", c("kenai", "matsu", "interior")])),
+           " inventory plots with white spruce in the same regions"),
+    paste("PALSAR-2 L-band HV and HH; change in Sentinel-1 VV; Sentinel-2 red, band 12 and NDVI;",
+          "Forest Service hazard map")
   ),
   Dates = c(
-    "October 2014 to December 2016", "WorldView-2 image of 2 August 2021", "October 2014 to December 2016; 2015",
-    paste0("2016 to 2024; plots measured ", min(fg["from", c("kenai", "matsu", "interior")]), " to ", max(fg["to", c("kenai", "matsu", "interior")])),
-    "2015 and 2016; October 2014 to December 2016 against June 2019 to August 2021; summer 2016, with 2015 for clear days; 2012"
+    "October 2014 to December 2016", "WorldView-2 image of 2 August 2021",
+    "October 2014 to December 2016; 2015",
+    paste0("2016 to 2024; plots measured ", min(fg["from", c("kenai", "matsu", "interior")]),
+           " to ", max(fg["to", c("kenai", "matsu", "interior")])),
+    paste("2015 and 2016; October 2014 to December 2016 against June 2019 to August 2021;",
+          "summer 2016, with 2015 for clear days; 2012")
   ),
   Operation = c(
-    "Border noise masked, slope corrected, normalized to 38° incidence, aggregated to 90 m, averaged in linear power",
-    paste0("Attacked ranked against unattacked cells by the area under the receiver operating characteristic curve and separated by M; threshold set by Youden's index; spatial 5-fold cross-validation of four tuned models; ", fmt_n(1000), " draws of ", fmt_n(5000), " cells of each class"),
+    paste("Border noise masked, slope corrected, normalized to 38° incidence, aggregated to 90 m,",
+          "averaged in linear power"),
+    paste0("Attacked ranked against unattacked cells by the area under the receiver operating ",
+           "characteristic curve and separated by M; threshold set by Youden's index; spatial ",
+           "5-fold cross-validation of four tuned models; ", fmt_n(1000), " draws of ", fmt_n(5000),
+           " cells of each class"),
     "Forest cells at or above the threshold rated susceptible",
-    "Area under the curve and area-weighted accuracy; paired Wilcoxon signed-rank test of dead against live white spruce",
+    paste("Area under the curve and area-weighted accuracy; paired Wilcoxon signed-rank test of",
+          "dead against live white spruce"),
     "Scored as the mean backscatter, on the same cells"
   ),
   Output = c(
     "Mean backscatter of every 90 m forest cell of Alaska",
-    paste0("Test of the first hypothesis; threshold of ", sprintf("%.2f", sw$thr_VV), " dB, with overall accuracy, kappa and commission and omission errors"),
-    "Susceptibility map of Alaska; susceptible forest by region and outside the outbreak", "Test of the second hypothesis", "Benchmarks of the mean backscatter"
+    paste0("Test of the first hypothesis; threshold of ", sprintf("%.2f", sw$thr_VV),
+           " dB, with overall accuracy, kappa and commission and omission errors"),
+    "Susceptibility map of Alaska; susceptible forest by region and outside the outbreak",
+    "Test of the second hypothesis", "Benchmarks of the mean backscatter"
   )
 )
 ft_steps <- flextable::flextable(steps) |>
@@ -257,15 +298,28 @@ fr_s <- as.matrix(read.csv("03.outputs/fia_remote.csv", row.names = 1))
 ```{r}
 #| label: tbl-diagnostics
 #| echo: true
-#| tbl-cap: "Separability (M; Kaufman and Remer 1994) and accuracy of each sensor at its Youden threshold, with area under the curve (AUC; DeLong et al. 1988) and overall accuracy with 95% confidence intervals (CI), Cohen's kappa, thresholds in decibels (dB) or reflectance, and Wilcoxon rank-sum significance (* p ≤ 0.05, ** p ≤ 0.01, *** p ≤ 0.001, **** p ≤ 0.0001)."
+#| tbl-cap: "Separability (M; Kaufman and Remer 1994) and accuracy of each sensor at its Youden
+#|   threshold, with area under the curve (AUC; DeLong et al. 1988) and overall accuracy with 95%
+#|   confidence intervals (CI), Cohen's kappa, thresholds in decibels (dB) or reflectance, and
+#|   Wilcoxon rank-sum significance (* p ≤ 0.05, ** p ≤ 0.01, *** p ≤ 0.001, **** p ≤ 0.0001)."
 # the strip sources of the manuscript's chunk diagnostics-strip
 ds <- read.csv("03.outputs/diagnostics_strip.csv")
 f2 <- function(x) ifelse(is.na(x), "", sprintf("%.2f", x))
-stars <- function(p) ifelse(is.na(p), "", ifelse(p <= 0.0001, "****", ifelse(p <= 0.001, "***", ifelse(p <= 0.01, "**", ifelse(p <= 0.05, "*", "")))))
-dt <- data.frame(
-  Source = ds$source, `Attacked cells` = format(ds$dead, big.mark = "\u2009"), `Unattacked cells` = format(ds$living, big.mark = "\u2009"), M = ifelse(is.na(ds$M), "", paste0(f2(ds$M), stars(ds$p_M))), `AUC (95% CI)` = sprintf("%.2f (%.2f, %.2f)", ds$AUC, ds$AUC_lo, ds$AUC_hi), Threshold = f2(ds$thr), Kappa = f2(ds$kappa),
-  `Commission, attacked` = f2(ds$com_dead), `Commission, unattacked` = f2(ds$com_living), `Omission, attacked` = f2(ds$om_dead), `Omission, unattacked` = f2(ds$om_living), `Overall accuracy (95% CI)` = sprintf("%.2f (%.2f, %.2f)", ds$OA, ds$OA_lo, ds$OA_hi), check.names = FALSE
-)
+stars <- function(p) ifelse(is.na(p), "",
+                            ifelse(p <= 0.0001, "****",
+                                   ifelse(p <= 0.001, "***",
+                                          ifelse(p <= 0.01, "**", ifelse(p <= 0.05, "*", "")))))
+dt <- data.frame(Source = ds$source, `Attacked cells` = format(ds$dead, big.mark = "\u2009"),
+                 `Unattacked cells` = format(ds$living, big.mark = "\u2009"),
+                 M = ifelse(is.na(ds$M), "", paste0(f2(ds$M), stars(ds$p_M))),
+                 `AUC (95% CI)` = sprintf("%.2f (%.2f, %.2f)", ds$AUC, ds$AUC_lo, ds$AUC_hi),
+                 Threshold = f2(ds$thr), Kappa = f2(ds$kappa),
+                 `Commission, attacked` = f2(ds$com_dead),
+                 `Commission, unattacked` = f2(ds$com_living),
+                 `Omission, attacked` = f2(ds$om_dead), `Omission, unattacked` = f2(ds$om_living),
+                 `Overall accuracy (95% CI)` = sprintf("%.2f (%.2f, %.2f)", ds$OA, ds$OA_lo,
+                                                       ds$OA_hi),
+                 check.names = FALSE)
 ft_diag <- flextable::flextable(dt) |>
   flextable::fontsize(size = 11, part = "all") |>
   flextable::align(align = "center", part = "header") |>
