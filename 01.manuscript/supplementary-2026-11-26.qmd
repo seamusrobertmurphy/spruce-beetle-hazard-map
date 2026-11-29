@@ -32,7 +32,7 @@ knitr::opts_knit$set(root.dir = here::here())  # paths from the repository root,
 ```{r}
 #| label: fig-processing
 #| echo: true
-#| fig-cap: "Processing chain of each Sentinel-1 GRD scene, in the order applied, from the orbit file to the temporal mean backscatter."
+#| fig-cap: "Sentinel-1 processing chain, from orbit file to mean backscatter."
 #| fig-width: 6.299
 #| fig-height: 1.870
 #| dev: ragg_png
@@ -67,7 +67,7 @@ Alt text: Two rows of nine boxes in processing order, the four Sentinel-1 Toolbo
 ```{r}
 #| label: tbl-coverage
 #| echo: true
-#| tbl-cap: "Survey coverage and scores of the three survey regions and the Copper River basin. Years flown, median years of 2016 to 2024 the survey flew over a sampled cell. AUC, area under the curve, with Sentinel-2 red scored on cells with a clear day. VV, vertical polarization."
+#| tbl-cap: "Survey coverage and area under the curve (AUC) of the three survey regions and Copper River basin, with years flown as the median 2016–2024 survey years per sampled cell."
 # Read from the tables the manuscript's chunks save, so the supplement renders after the manuscript.
 ra <- as.matrix(read.csv("03.outputs/statewide_regions.csv", row.names = 1)); sc <- as.matrix(read.csv("03.outputs/survey_coverage.csv", row.names = 1))
 op <- as.matrix(read.csv("03.outputs/optical_regions.csv", row.names = 1)); nd <- as.matrix(read.csv("03.outputs/nidrm_comparison.csv", row.names = 1))
@@ -121,7 +121,7 @@ The folds were the five spatial folds of the main text, each about 10 km of the 
 ```{r}
 #| label: tbl-fit
 #| echo: true
-#| tbl-cap: "Fit and overfitting diagnostics of the logistic fits, and of the temporal network on the crown labels. R², Nagelkerke's, starred by the likelihood ratio test. Hosmer-Lemeshow, statistic over ten groups, starred by its test. Brier, mean squared error of the fitted probability. RMSE, its root. rRMSE, RMSE over the label mean (%). MAE, mean absolute error. RMSE ratio, cross-validated over full RMSE, overfitted above 1.1 (Valbuena et al. 2017; Murphy et al. 2026). Theil's U bias, share of the test error due to bias. Moran's I, clustering of residuals over the eight nearest cells, starred by its test. Durbin-Watson, statistic of residuals in cell order. VV, HV and HH, radar polarizations. PALSAR-2, an L-band radar. * p ≤ 0.05, ** p ≤ 0.01, *** p ≤ 0.001, **** p ≤ 0.0001."
+#| tbl-cap: "Fit and overfitting diagnostics of the logistic fits and the crown-label network, with Nagelkerke's R², root mean square error (RMSE), relative RMSE (rRMSE), mean absolute error (MAE), RMSE ratio overfitted above 1.1 (Valbuena et al. 2017; Murphy et al. 2026) and residual autocorrelation (Moran's I) (* p ≤ 0.05, ** p ≤ 0.01, *** p ≤ 0.001, **** p ≤ 0.0001)."
 # Read from the table the diagnostics chunk of the manuscript saves; moved whole from the main text on 2026-11-19 under decision 26.
 stars <- function(p) ifelse(is.na(p), "", ifelse(p <= 0.0001, "****", ifelse(p <= 0.001, "***", ifelse(p <= 0.01, "**", ifelse(p <= 0.05, "*", "")))))
 tf <- data.frame(Model = fit_tab$model, n = format(fit_tab$n, big.mark = "\u2009"), `R²` = ifelse(is.na(fit_tab$R2), "", paste0(sprintf("%.3f", fit_tab$R2), stars(fit_tab$p_R2))),
@@ -144,7 +144,7 @@ Canopy height was read as a surface model less the 10 m terrain model of the Uni
 ```{r}
 #| label: tbl-steps
 #| echo: true
-#| tbl-cap: "Data, dates, operation and output of each step. VV, HV and HH, radar polarizations. PALSAR-2, an L-band radar. NDVI, normalized difference vegetation index. M, separability index. LANDFIRE, a United States wildland fire data programme. dB, decibels."
+#| tbl-cap: "Data, dates, operation and output of each step, with separability index (M) and decibels (dB)."
 # Read from the tables the manuscript's chunks save, so the supplement renders after the manuscript.
 sw <- read.csv("03.outputs/statewide_strip.csv"); fg <- as.matrix(read.csv("03.outputs/fia_ground.csv", row.names = 1))
 sb <- read.csv("02.inputs/derived/strip_cells.csv"); n_blk <- length(unique(paste(floor(sb$x / 1000), floor(sb$y / 1000))))  # the 1 km blocks of the cross-validation
@@ -194,7 +194,7 @@ fg_s <- as.matrix(read.csv("03.outputs/fia_ground.csv", row.names = 1)); fr_s <-
 ```{r}
 #| label: tbl-diagnostics
 #| echo: true
-#| tbl-cap: "Separability and classification accuracy of each sensor at its Youden threshold. M, separability index (Kaufman and Remer 1994), starred by the Wilcoxon rank-sum test. AUC, area under the receiver operating characteristic curve, with the 95% confidence interval (CI) of DeLong et al. (1988). Threshold, in decibels (dB) for radar and reflectance for red. Kappa, Cohen's kappa. Overall accuracy with its exact binomial 95% CI. VV, HV and HH, radar polarizations. PALSAR-2, an L-band radar. NDVI, normalized difference vegetation index. * p ≤ 0.05, ** p ≤ 0.01, *** p ≤ 0.001, **** p ≤ 0.0001."
+#| tbl-cap: "Separability (M; Kaufman and Remer 1994) and accuracy of each sensor at its Youden threshold, with area under the curve (AUC; DeLong et al. 1988) and overall accuracy with 95% confidence intervals (CI), Cohen's kappa, thresholds in decibels (dB) or reflectance, and Wilcoxon rank-sum significance (* p ≤ 0.05, ** p ≤ 0.01, *** p ≤ 0.001, **** p ≤ 0.0001)."
 ds <- read.csv("03.outputs/diagnostics_strip.csv")  # the strip sources of the manuscript's chunk diagnostics-strip
 f2 <- function(x) ifelse(is.na(x), "", sprintf("%.2f", x)); stars <- function(p) ifelse(is.na(p), "", ifelse(p <= 0.0001, "****", ifelse(p <= 0.001, "***", ifelse(p <= 0.01, "**", ifelse(p <= 0.05, "*", "")))))
 dt <- data.frame(Source = ds$source, `Attacked cells` = format(ds$dead, big.mark = "\u2009"), `Unattacked cells` = format(ds$living, big.mark = "\u2009"), M = ifelse(is.na(ds$M), "", paste0(f2(ds$M), stars(ds$p_M))), `AUC (95% CI)` = sprintf("%.2f (%.2f, %.2f)", ds$AUC, ds$AUC_lo, ds$AUC_hi), Threshold = f2(ds$thr), Kappa = f2(ds$kappa),

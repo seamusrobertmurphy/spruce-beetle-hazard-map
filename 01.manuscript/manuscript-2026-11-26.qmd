@@ -7,18 +7,14 @@ keywords:
   - Dendroctonus rufipennis
   - white spruce
   - host selection
-  - tree size
-  - tree diameter
   - stand structure
-  - stand susceptibility
   - susceptibility mapping
   - hazard rating
   - remote sensing
-  - Sentinel-1
+  - Sentinel-1 backscatter
   - canopy height
   - aerial survey
   - Alaska
-  - boreal forest
 format:
   html:
     toc: true
@@ -161,7 +157,7 @@ Seamus Murphy^1\*^
 :::
 
 ::: {custom-style="Correspondence"}
-\*Corresponding author: Email: seamusrobertmurphy@gmail.com; ORCID 0000-0002-1792-0351
+\*Corresponding author: Email: seamusrobertmurphy\@gmail.com; ORCID 0000-0002-1792-0351
 :::
 
 ```{r}
@@ -199,7 +195,7 @@ Sentinel-1 had imaged Alaska since October 2014, largely before the outbreak rea
 ```{r}
 #| label: tbl-attributes
 #| echo: true
-#| tbl-cap: "Measures entered and the hazard rating attribute each represents. VV and HV, radar polarizations. PALSAR, Phased Array L-band Synthetic Aperture Radar. ALOS, Advanced Land Observing Satellite."
+#| tbl-cap: "VV and HV, radar polarizations. PALSAR, an L-band radar on the ALOS satellite."
 attr_tbl <- read.csv("04.references/review/attributes.csv", check.names = FALSE)  # the attribute table of the review, 04.references/review/synthesis.md
 knitr::kable(setNames(attr_tbl, c("Measure", "Indicator", "Assumption", "Basis")), format = "pipe")  # a pipe table, so that pandoc resolves the citations in its cells
 ```
@@ -241,7 +237,7 @@ The study area was the forest of Alaska, `r format(round(area_a$forest_km2[area_
 #| label: fig-study
 #| echo: true
 #| dev: ragg_png
-#| fig-cap: "Study area. Main map, Alaska over shaded relief (EPSG:3338). Red, spruce beetle damage of the aerial detection survey, 2016 to 2024. Solid black, the three survey regions. Dashed black, the Copper River basin. Blue, the Susitna valley validation strip. A, Cook Inlet, the Kenai Peninsula and the Susitna valley. B, the Interior along the Nenana River."
+#| fig-cap: "Study area map of spruce beetle damage 2016–2024 (red), survey regions (black), Copper River basin (dashed), validation strip (blue), Cook Inlet and Susitna valley (A) and Nenana River (B)."
 #| fig-width: 6.3
 #| fig-height: 6.72
 # USFS Forest Health Protection aerial detection survey damage areas, Alaska Region 10, all years.
@@ -364,7 +360,7 @@ if (!file.exists(frame_csv)) write.csv(data.frame(t(sf::st_bbox(sf::st_transform
 ```{r}
 #| label: fig-workflow
 #| echo: true
-#| fig-cap: "The five steps of the study, in the order of the Methods. Blue, radar. Dark blue, training. Green, prediction. Dark green, validation. Grey, comparison data. τ, the backscatter threshold."
+#| fig-cap: "Study workflow of radar data (blue), training (dark blue), prediction (green), validation (dark green) and comparison data (grey), with τ the backscatter threshold."
 #| fig-width: 6.299
 #| fig-height: 4.252
 #| dev: ragg_png
@@ -436,7 +432,6 @@ Alt text: Four columns, a strip and a band. Mean radar backscatter of 2014 to 20
 
 ## Data
 
-
 ```{r}
 #| label: s1-flatten
 #| echo: true
@@ -464,7 +459,6 @@ flatten <- function(img, bands = c("VV", "VH"), smooth = FALSE) {  # volume-mode
 mean_lin <- function(col) col$map(function(img) ee$Image$constant(10)$pow(ee$Image(img)$divide(10)))$mean()  # the mean of the scenes in linear power, its one band named "constant" until renamed
 to_db <- function(img) img$log10()$multiply(10)  # linear power back to decibels
 ```
-
 
 ```{r}
 #| label: review-terms
@@ -611,16 +605,6 @@ review_counts <- c(retrieved = sum(search_log$retrieved), unique = sum(!records$
   screened = nrow(records), included = sum(records$decision == "include", na.rm = TRUE), excluded = sum(records$decision == "exclude", na.rm = TRUE), full_text = sum(records$full_text == "yes", na.rm = TRUE), abstract_only = sum(records$decision == "include" & records$full_text == "abstract", na.rm = TRUE))
 review_reasons <- records |> dplyr::filter(decision == "exclude") |> dplyr::count(reason, name = "records", sort = TRUE)
 ```
-
-
-
-
-
-
-
-
-
-
 
 ```{r}
 #| label: s1-samples
@@ -850,8 +834,6 @@ vrange <- sapply(c("VV65", "VV131", "dead"), function(v) { f <- try(nls(y ~ c0 +
   if (inherits(f, "try-error")) NA else coef(f)[["a"]] })  # the practical range, the lag at which an exponential model reaches 95 per cent of its plateau
 ```
 
-
-
 ```{r}
 #| label: landscape
 #| echo: true
@@ -984,8 +966,6 @@ cover_added <- sapply(list(class = y ~ cls, c_band = y ~ VV65_pre, class_c_band 
 fold_blocks <- read.csv("03.outputs/diagnostics_fit.csv")[1, c("block_m", "range_m")]  # the fold sentence below renders before the diagnostics chunk that writes this table, so it reads the saved copy, as the abstract does; the sentence is Seamus's edit in the resubmitted file of 2026-10-25
 ```
 
-
-
 ```{r}
 #| label: forest-mask
 #| echo: true
@@ -1103,13 +1083,6 @@ pooled_strip["sens_VV"] <- mean(land$VV_pooled[lab_l & dead_l] >= pooled_strip["
 pooled_strip["n_dead"] <- sum(lab_l & dead_l & !is.na(land$VV_pooled)); pooled_strip["n_alive"] <- sum(lab_l & !dead_l & !is.na(land$VV_pooled)); pooled_strip["acc_VV"] <- mean((land$VV_pooled[lab_l] >= pooled_strip["thr_VV"]) == dead_l[lab_l], na.rm = TRUE)  # the share of all labelled cells classed correctly, the overall accuracy
 write.csv(data.frame(t(pooled_strip)), "03.outputs/statewide_strip.csv", row.names = FALSE)  # read by the abstract, which renders before this chunk
 ```
-
-
-
-
-
-
-
 
 ```{r}
 #| label: strip-tests
@@ -1362,8 +1335,6 @@ if (!file.exists(folds_csv)) local({
 fit_folds <- read.csv(folds_csv)
 ```
 
-
-
 ```{r}
 #| label: matsu
 #| echo: true
@@ -1506,7 +1477,6 @@ if (!file.exists(sc_csv)) {  # how often the survey flew over each region's samp
 survey_coverage <- as.matrix(read.csv(sc_csv, row.names = 1))
 ```
 
-
 ```{r}
 #| label: nidrm-comparison
 #| echo: true
@@ -1528,8 +1498,6 @@ nidrm_cmp <- cbind(strip = cmp_row(strip_n[lab_l, "loss"], strip_n[lab_l, "risk"
   sapply(pooled_region, function(s) { n <- nidrm_at(as.matrix(s[, c("x", "y")]), "EPSG:3338"); cmp_row(n[, "loss"], n[, "risk"], s$VV, !is.na(s$year)) }))
 write.csv(nidrm_cmp, "03.outputs/nidrm_comparison.csv")
 ```
-
-
 
 ```{r}
 #| label: fia
@@ -1579,7 +1547,6 @@ write.csv(fia_ground, "03.outputs/fia_ground.csv")  # read by the abstract, whic
 write.csv(fia_remote, "03.outputs/fia_remote.csv")  # read by the supplement, which renders after the manuscript
 ```
 
-
 ```{r}
 #| label: southeast-record
 #| echo: true
@@ -1601,9 +1568,9 @@ $$\gamma^0_{38}(s, c) = \gamma^0(s, c) - \beta \, \bigl[\theta(s, c) - 38^{\circ
 ```{r}
 #| label: tbl-sensors
 #| echo: true
-#| tbl-cap: "Satellite and survey data. VV, VH, HV and HH, radar polarizations, sent then received, vertical (V) or horizontal (H). γ0, terrain-corrected backscatter. MSI, Multispectral Instrument. PALSAR-2, Phased Array L-band Synthetic Aperture Radar 2. ALOS-2, Advanced Land Observing Satellite 2. 3DEP, the 3D Elevation Program. GLO-30, Copernicus 30 m elevation model."
+#| tbl-cap: "Overview of the Sentinel-1 radar, PALSAR-2 L-band radar, Sentinel-2 optical, elevation (3DEP, GLO-30) and survey data, with terrain-corrected backscatter (γ0)."
 sensors <- data.frame(
-  Dataset = c("Sentinel-1", "ALOS-2 PALSAR-2", "Sentinel-2 MSI", "Elevation models (GLO-30, 3DEP, ArcticDEM)", "WorldView-2 (severity map)", "Aerial detection survey"),
+  Dataset = c("Sentinel-1", "ALOS-2 PALSAR-2", "Sentinel-2", "Elevation models (GLO-30, 3DEP, ArcticDEM)", "WorldView-2 (severity map)", "Aerial detection survey"),
   `Signal or band` = c("C-band radar, VV (VH for the stand series)", "L-band radar, HV and HH", "optical, shortwave infrared band 12 and others", "surface and ground height, canopy height their difference", "optical, dead-crown share", "damage mapped by eye"),
   `Orbit / path` = c("ascending 65, descending 131", "annual mosaic", "fixed swath", "mosaic", "fixed swath", "from an aircraft"),
   Period = c("Oct 2014 to Dec 2016", "2015 to 2016", "Jun to Aug 2016", "2024 build", "2 Aug 2021", "2016 to 2024"),
@@ -1698,12 +1665,12 @@ cv_split <- read.csv(splits_csv); cv_over <- sum(cv_split$test.RMSE / cv_split$t
 m_name <- src_short; m_name[c("Sentinel-2 red summer 2016", "Sentinel-2 NDVI summer 2016")] <- c("red", "the vegetation index")  # the names the separability sentence prints
 ```
 
-On the strip, the statewide map supported the first hypothesis (@tbl-validation). It ranked the attacked cells above the unattacked, AUC = `r sprintf("%.2f", pooled_strip["AUC"])`, 95% CI [`r sprintf("%.2f", prod_row$AUC_lo)`, `r sprintf("%.2f", prod_row$AUC_hi)`]. Mean backscatter was higher in the `r format(pooled_strip["n_dead"], big.mark = "\u2009")` attacked cells (*M* = `r sprintf("%.2f", pooled_strip["dead"])` dB) than in the `r format(pooled_strip["n_alive"], big.mark = "\u2009")` unattacked cells (*M* = `r sprintf("%.2f", pooled_strip["alive"])` dB), Wilcoxon rank-sum test, `r pfmt(prod_row$p_M)` (@tbl-classes). At the threshold of `r sprintf("%.2f", pooled_strip["thr_VV"])` dB, the map had rated `r sprintf("%.0f", 100 * pooled_strip["sens_VV"])`% of the attacked cells susceptible and `r sprintf("%.0f", 100 * pooled_strip["spec_VV"])`% of the unattacked cells not susceptible (@tbl-confusion). Overall accuracy was `r sprintf("%.0f", 100 * pooled_strip["acc_VV"])`%, 95% CI [`r sprintf("%.0f", 100 * prod_row$OA_lo)`, `r sprintf("%.0f", 100 * prod_row$OA_hi)`]. At equal class sizes, the AUC was unchanged at `r sprintf("%.2f", bt["AUC", "mean"])` (95% CI [`r sprintf("%.2f", bt["AUC", "lo"])`, `r sprintf("%.2f", bt["AUC", "hi"])`]) and overall accuracy was `r sprintf("%.0f", 100 * bt["OA", "mean"])`%. @tbl-accuracy presented the separability and fit of each sensor, and Table S4 the full accuracy measures.
+On the strip, the statewide map supported the first hypothesis (@tbl-validation). It ranked the attacked cells above the unattacked, AUC = `r sprintf("%.2f", pooled_strip["AUC"])`, 95% CI \[`r sprintf("%.2f", prod_row$AUC_lo)`, `r sprintf("%.2f", prod_row$AUC_hi)`\]. Mean backscatter was higher in the `r format(pooled_strip["n_dead"], big.mark = "\u2009")` attacked cells (*M* = `r sprintf("%.2f", pooled_strip["dead"])` dB) than in the `r format(pooled_strip["n_alive"], big.mark = "\u2009")` unattacked cells (*M* = `r sprintf("%.2f", pooled_strip["alive"])` dB), Wilcoxon rank-sum test, `r pfmt(prod_row$p_M)` (@tbl-classes). At the threshold of `r sprintf("%.2f", pooled_strip["thr_VV"])` dB, the map had rated `r sprintf("%.0f", 100 * pooled_strip["sens_VV"])`% of the attacked cells susceptible and `r sprintf("%.0f", 100 * pooled_strip["spec_VV"])`% of the unattacked cells not susceptible (@tbl-confusion). Overall accuracy was `r sprintf("%.0f", 100 * pooled_strip["acc_VV"])`%, 95% CI \[`r sprintf("%.0f", 100 * prod_row$OA_lo)`, `r sprintf("%.0f", 100 * prod_row$OA_hi)`\]. At equal class sizes, the AUC was unchanged at `r sprintf("%.2f", bt["AUC", "mean"])` (95% CI \[`r sprintf("%.2f", bt["AUC", "lo"])`, `r sprintf("%.2f", bt["AUC", "hi"])`\]) and overall accuracy was `r sprintf("%.0f", 100 * bt["OA", "mean"])`%. @tbl-accuracy presented the separability and fit of each sensor, and Table S4 the full accuracy measures.
 
 ```{r}
 #| label: tbl-validation
 #| echo: true
-#| tbl-cap: "AUC of each sensor for ranking attacked above unattacked stands. Severity map, the 90 m map of 2021 (Zwieback et al. 2024b). Survey, the aerial detection survey of 2016 to 2024 in the Matanuska-Susitna Borough. AUC, area under the receiver operating characteristic curve. VV and HV, radar polarizations. PALSAR-2, an L-band radar."
+#| tbl-cap: "Area under the curve (AUC) of each sensor, including PALSAR-2 L-band radar, ranking attacked above unattacked stands on the 2021 severity map (Zwieback et al. 2024b) and 2016–2024 aerial survey."
 vt <- data.frame(Sensor = c("Sentinel-1 VV, statewide map", "Sentinel-1 VV, ascending orbit 65", "Sentinel-1 VV, descending orbit 131", "PALSAR L-band HV"),  # the crown labels, the two heights and conifer cover left with the stand test on 18 November
   `Severity map` = c(pooled_strip["AUC"], struct["AUC", "VV65_pre"], struct["AUC", "VV131_pre"], struct["AUC", "HV_pre"]),
   `Matanuska-Susitna survey` = c(NA, matsu["AUC", "VV65"], matsu["AUC", "VV131"], matsu["AUC", "HV_2015"]), check.names = FALSE)
@@ -1722,7 +1689,7 @@ write.csv(ds, "03.outputs/diagnostics_strip.csv", row.names = FALSE)  # read by 
 ```{r}
 #| label: tbl-classes
 #| echo: true
-#| tbl-cap: !expr sprintf("Mean and standard deviation of each sensor in the %s attacked and %s unattacked cells of the severity map. Radar in decibels (dB), Sentinel-2 in reflectance. Wilcoxon rank-sum test, * p ≤ 0.05, ** p ≤ 0.01, *** p ≤ 0.001, **** p ≤ 0.0001. VV, HV and HH, radar polarizations. PALSAR-2, an L-band radar. NDVI, normalized difference vegetation index.", format(class_stats$n_dead[1], big.mark = " "), format(class_stats$n_living[1], big.mark = " "))
+#| tbl-cap: "Mean and standard deviation (SD) of each sensor, including PALSAR-2 L-band radar and the normalized difference vegetation index (NDVI), in attacked and unattacked stands, with radar in decibels (dB) and Wilcoxon rank-sum significance (* p ≤ 0.05, ** p ≤ 0.01, *** p ≤ 0.001, **** p ≤ 0.0001)."
 dg <- ifelse(grepl("Sentinel-2", class_stats$sensor), 3, 2); ms_fmt <- function(m, s) sprintf("%.*f (%.*f)", dg, m, dg, s)
 fmt_tbl(data.frame(Sensor = class_stats$sensor, `Attacked, M (SD)` = paste0(ms_fmt(class_stats$mean_dead, class_stats$sd_dead), stars(class_stats$p)), `Unattacked, M (SD)` = ms_fmt(class_stats$mean_living, class_stats$sd_living), check.names = FALSE))
 ```
@@ -1730,7 +1697,7 @@ fmt_tbl(data.frame(Sensor = class_stats$sensor, `Attacked, M (SD)` = paste0(ms_f
 ```{r}
 #| label: tbl-confusion
 #| echo: true
-#| tbl-cap: "Confusion matrices of the threshold map and three models, in 90 m cells. UA, user's accuracy. PA, producer's accuracy."
+#| tbl-cap: "Confusion matrices of the threshold map and three models, with user's (UA) and producer's (PA) accuracy."
 cm <- do.call(rbind, lapply(seq_len(nrow(model_conf)), function(i) { m <- model_conf[i, ]; pc <- function(a, b) sprintf("%.1f", 100 * a / (a + b)); n <- function(x) format(x, big.mark = " ")  # the layout of Bouvet et al. (2018), Tables 2 and 3, https://doi.org/10.3390/rs10081250
   data.frame(model = m$classification, side = "Detection", class = c("Susceptible", "Not susceptible", "PA (%)"),
     dead = c(n(m$dead_susceptible), n(m$dead_not), pc(m$dead_susceptible, m$dead_not)), living = c(n(m$living_susceptible), n(m$living_not), pc(m$living_not, m$living_susceptible)),
@@ -1744,7 +1711,7 @@ flextable::set_table_properties(flextable::width(flextable::align(ft, align = "c
 ```{r}
 #| label: tbl-accuracy
 #| echo: true
-#| tbl-cap: "Separability, accuracy and logistic fit of each sensor. M, separability index. AUC, area under the receiver operating characteristic curve. R², Nagelkerke's. RMSE, root mean square error. MAE, mean absolute error. Moran's I, spatial autocorrelation of the residuals. VV, HV and HH, radar polarizations. PALSAR-2, an L-band radar. NDVI, normalized difference vegetation index."
+#| tbl-cap: "Separability (M), area under the curve (AUC) and logistic fit of each sensor, with Nagelkerke's R², root mean square error (RMSE), mean absolute error (MAE) and residual autocorrelation (Moran's I)."
 fx <- dfit[match(ds$source, dfit$model), ]; f3 <- function(x) ifelse(is.na(x), "", sprintf("%.2f", x))
 fmt_tbl(data.frame(Sensor = sub("PALSAR", "PALSAR-2", sub("statewide product", "statewide map", sub(" summer 2016", "", ds$source))), M = f3(ds$M), AUC = f3(ds$AUC), `Overall accuracy (%)` = sprintf("%.0f", 100 * ds$OA),
   `R²` = f3(fx$R2), RMSE = f3(fx$RMSE), MAE = f3(fx$MAE), `Moran's I` = f3(fx$I), check.names = FALSE))
@@ -1753,7 +1720,7 @@ fmt_tbl(data.frame(Sensor = sub("PALSAR", "PALSAR-2", sub("statewide product", "
 ```{r}
 #| label: tbl-models
 #| echo: true
-#| tbl-cap: "Model diagnostics. RMSE, root mean square error, full for the model fitted to every cell and cross-validated for the test folds. Theil's U bias, systematic bias. MAE, mean absolute error. OA, overall accuracy. PA, producer's accuracy."
+#| tbl-cap: "Model diagnostics, with full and cross-validated root mean square error (RMSE), Theil's U bias, mean absolute error (MAE), overall accuracy (OA) and producer's accuracy (PA)."
 flextable::set_table_properties(flextable::width(fmt_tbl(data.frame(Model = model_fit$model, Hyperparameters = model_fit$setting, `Full RMSE` = sprintf("%.3f", model_fit$RMSE_full), `Cross-validated RMSE` = sprintf("%.3f", model_fit$RMSE_cv), `RMSE ratio` = sprintf("%.2f", model_fit$ratio),
   `Theil's U bias` = sprintf("%.4f", model_fit$U_bias), MAE = sprintf("%.3f", model_fit$MAE), `OA (%)` = sprintf("%.1f", 100 * model_fit$OA), `PA, attacked (%)` = sprintf("%.1f", 100 * model_fit$dead_correct), `PA, unattacked (%)` = sprintf("%.1f", 100 * model_fit$living_correct), check.names = FALSE)), width = c(1.2, 1.6, 0.7, 0.9, 0.7, 0.8, 0.6, 0.6, 0.8, 0.9)), layout = "fixed")  # fixed widths, so that the Hyperparameters heading prints on one line
 ```
@@ -1762,7 +1729,7 @@ The untuned random forest was overfitted, with an RMSE ratio of `r sprintf("%.2f
 
 Each orbit's mean VV backscatter of October 2014 to December 2016 ranked attacked above unattacked cells. The AUC was `r sprintf("%.2f", land_auc["level", "VV65"])` on the ascending orbit 65 and `r sprintf("%.2f", land_auc["level", "VV131"])` on the descending orbit 131. For the change in VV from that period to June 2019 to August 2021, it was `r sprintf("%.2f", land_auc["change", "VV65"])` and `r sprintf("%.2f", land_auc["change", "VV131"])` on the same orbits, so the contrast predated the outbreak. Over all forest cells, Spearman's *r*~s~ = between the mean backscatter and the dead crown fraction was `r sprintf("%.2f", land_auc["rho", "VV65"])` and `r sprintf("%.2f", land_auc["rho", "VV131"])` on the two orbits, respectively. On the descending orbit, the mean backscatter rose with every severity bin, from `r sprintf("%.2f", land_bins["0"])` dB at zero to `r sprintf("%.2f", land_bins["0.1 to 1"])` dB at 0.1 or more. Within every LANDFIRE class with at least 100 cells of each kind, the ascending orbit's AUC was `r sprintf("%.2f", min(cover[, "AUC_VV65"], na.rm = TRUE))` to `r sprintf("%.2f", max(cover[, "AUC_VV65"], na.rm = TRUE))`. In Alaska Sub-boreal White Spruce Forest, the one white spruce class with enough cells, it was `r sprintf("%.2f", cover["Alaska Sub-boreal White Spruce Forest", "AUC_VV65"])`. There, the attacked cells averaged `r sprintf("%.1f", cover["Alaska Sub-boreal White Spruce Forest", "VV_dead"])` dB and the unattacked `r sprintf("%.1f", cover["Alaska Sub-boreal White Spruce Forest", "VV_living"])` dB. Logistic fits gave `r sprintf("%.3f", cover_added["class"])` for the class alone and `r sprintf("%.3f", cover_added["class_c_band"])` for class and mean backscatter together.
 
-PALSAR L-band HV of 2015 and 2016 ranked attacked above unattacked cells with an AUC of `r sprintf("%.2f", struct["AUC", "HV_pre"])`. The spruce beetle layer of the Forest Service hazard map of 2012 gave `r sprintf("%.2f", nidrm_cmp["AUC_loss", "strip"])` on the `r format(nidrm_cmp["dead", "strip"] + nidrm_cmp["living", "strip"], big.mark = "\u2009")` cells of the map, against `r sprintf("%.2f", nidrm_cmp["AUC_VV", "strip"])` for the radar map. On the strip, each Sentinel-2 value was based on a median of `r o1["B4", "clear_days"]` clear days. Band 12 gave an AUC of `r a2("B12")` (95% CI [`r a2("B12", "AUC_lo")`, `r a2("B12", "AUC_hi")`]). The mean backscatter ranked the cells higher, at `r a2("VV_pooled")` (DeLong's test, *D* = `r d2(o1["B12", "D"])`, Holm-adjusted `r pfmt(o1["B12", "p_holm"])`). Red gave `r a2("B4")` [`r a2("B4", "AUC_lo")`, `r a2("B4", "AUC_hi")`], above the radar (*D* = `r d2(o1["B4", "D"])`, `r pfmt(o1["B4", "p_holm"])`), and the normalized difference vegetation index `r a2("NDVI")` [`r a2("NDVI", "AUC_lo")`, `r a2("NDVI", "AUC_hi")`] (*D* = `r d2(o1["NDVI", "D"])`, `r pfmt(o1["NDVI", "p_holm"])`). At their Youden thresholds, however, the overall accuracy of red was `r sprintf("%.0f", 100 * o1["B4", "OA"])`% [`r sprintf("%.0f", 100 * o1["B4", "OA_lo"])`, `r sprintf("%.0f", 100 * o1["B4", "OA_hi"])`] and that of the mean backscatter `r sprintf("%.0f", 100 * o1["VV_pooled", "OA"])`% [`r sprintf("%.0f", 100 * o1["VV_pooled", "OA_lo"])`, `r sprintf("%.0f", 100 * o1["VV_pooled", "OA_hi"])`]. A logistic fit of the mean backscatter and red together gave `r sprintf("%.2f", opt_fits["VV_red"])` (likelihood ratio test for adding red, χ²(`r red_lrt$Df[2]`) = `r format(round(red_lrt$Deviance[2]), big.mark = "\u2009")`, `r pfmt(red_lrt[["Pr(>Chi)"]][2])`).
+PALSAR L-band HV of 2015 and 2016 ranked attacked above unattacked cells with an AUC of `r sprintf("%.2f", struct["AUC", "HV_pre"])`. The spruce beetle layer of the Forest Service hazard map of 2012 gave `r sprintf("%.2f", nidrm_cmp["AUC_loss", "strip"])` on the `r format(nidrm_cmp["dead", "strip"] + nidrm_cmp["living", "strip"], big.mark = "\u2009")` cells of the map, against `r sprintf("%.2f", nidrm_cmp["AUC_VV", "strip"])` for the radar map. On the strip, each Sentinel-2 value was based on a median of `r o1["B4", "clear_days"]` clear days. Band 12 gave an AUC of `r a2("B12")` (95% CI \[`r a2("B12", "AUC_lo")`, `r a2("B12", "AUC_hi")`\]). The mean backscatter ranked the cells higher, at `r a2("VV_pooled")` (DeLong's test, *D* = `r d2(o1["B12", "D"])`, Holm-adjusted `r pfmt(o1["B12", "p_holm"])`). Red gave `r a2("B4")` \[`r a2("B4", "AUC_lo")`, `r a2("B4", "AUC_hi")`\], above the radar (*D* = `r d2(o1["B4", "D"])`, `r pfmt(o1["B4", "p_holm"])`), and the normalized difference vegetation index `r a2("NDVI")` \[`r a2("NDVI", "AUC_lo")`, `r a2("NDVI", "AUC_hi")`\] (*D* = `r d2(o1["NDVI", "D"])`, `r pfmt(o1["NDVI", "p_holm"])`). At their Youden thresholds, however, the overall accuracy of red was `r sprintf("%.0f", 100 * o1["B4", "OA"])`% \[`r sprintf("%.0f", 100 * o1["B4", "OA_lo"])`, `r sprintf("%.0f", 100 * o1["B4", "OA_hi"])`\] and that of the mean backscatter `r sprintf("%.0f", 100 * o1["VV_pooled", "OA"])`% \[`r sprintf("%.0f", 100 * o1["VV_pooled", "OA_lo"])`, `r sprintf("%.0f", 100 * o1["VV_pooled", "OA_hi"])`\]. A logistic fit of the mean backscatter and red together gave `r sprintf("%.2f", opt_fits["VV_red"])` (likelihood ratio test for adding red, χ²(`r red_lrt$Df[2]`) = `r format(round(red_lrt$Deviance[2]), big.mark = "\u2009")`, `r pfmt(red_lrt[["Pr(>Chi)"]][2])`).
 
 No sensor reached a separability of *M* = 1, and the index ranged from `r sprintf("%.2f", min(ds$M))` for `r unname(m_name[ds$source[which.min(ds$M)]])` to `r sprintf("%.2f", max(ds$M))` for `r unname(m_name[ds$source[which.max(ds$M)]])`. Every sensor separated the two classes (Wilcoxon rank-sum test, `r pfmt(max(ds$p_M))`). At their Youden thresholds, the sensors reached an overall accuracy of `r sprintf("%.0f", 100 * min(ds$OA))` to `r sprintf("%.0f", 100 * max(ds$OA))`%. The commission error of the attacked class was `r sprintf("%.0f", 100 * min(ds$com_dead))` to `r sprintf("%.0f", 100 * max(ds$com_dead))`%, and that of the smaller unattacked class `r sprintf("%.0f", 100 * min(ds$com_living))` to `r sprintf("%.0f", 100 * max(ds$com_living))`%.
 
@@ -1898,7 +1865,7 @@ if (!file.exists(release_zip) && !is.null(ee_module)) {  # the download needs Ea
 ```{r}
 #| label: fig-statewide
 #| echo: true
-#| fig-cap: !expr sprintf("Share of forest rated susceptible in each 1 km cell, from grey for none to dark blue for all, at the threshold of %.2f dB. Pale grey, land under one fifth forest. Darker grey, southeast Alaska, unmapped. Solid black, the three survey regions. Dashed black, the Copper River basin. Black frame, the validation strip.", pooled_strip["thr_VV"])
+#| fig-cap: "Forest rated susceptible per 1 km cell, from none (grey) to all (dark blue), with sparse forest (pale grey), unmapped southeast Alaska (darker grey), survey regions (black), Copper River basin (dashed) and validation strip (frame)."
 #| fig-width: 6.3
 #| fig-height: 3.41
 #| dev: ragg_png
@@ -1931,7 +1898,7 @@ Across Alaska, the map rated `r sprintf("%.0f", 100 * state_area$susceptible_km2
 ```{r}
 #| label: tbl-area
 #| echo: true
-#| tbl-cap: !expr sprintf("Forest and susceptible forest by region. Forest, conifer top cover of 5%% or more in 2015, or a LANDFIRE spruce type where that layer held no data. Susceptible, pre-outbreak mean VV backscatter of %.2f dB or more. Scenes, median Sentinel-1 scenes per forest cell. VV, vertical polarization. LANDFIRE, a United States wildland fire data programme. dB, decibels.", pooled_strip["thr_VV"])
+#| tbl-cap: !expr sprintf("Forest (conifer top cover ≥ 5%% in 2015, or LANDFIRE spruce where that was missing) and susceptible forest (VV ≥ %.2f decibels) by region, with median Sentinel-1 scenes per forest cell.", pooled_strip["thr_VV"])
 sa <- state_area[state_area$region != "copper", ]  # the three survey regions and Alaska, the Copper River basin's census area being set apart
 fmt_tbl(data.frame(Region = c(region_names[sa$region[sa$region != "alaska"]], "Alaska"), `Forest (km²)` = format(round(sa$forest_km2), big.mark = " "), `Susceptible (km²)` = format(round(sa$susceptible_km2), big.mark = " "),
   `Susceptible (%)` = sprintf("%.0f", 100 * sa$susceptible_km2 / sa$forest_km2), Scenes = round(sa$scenes), check.names = FALSE))
@@ -1942,7 +1909,7 @@ Against the aerial detection survey, the map supported the second hypothesis in 
 ```{r}
 #| label: tbl-regions
 #| echo: true
-#| tbl-cap: "The statewide map against the aerial detection survey. Attacked, cells inside a spruce beetle polygon of 2016 to 2024. Unattacked, surveyed forest within 10 km of a polygon, never inside one. AUC, area under the curve. VV, vertical polarization. dB, decibels."
+#| tbl-cap: "Statewide map against aerial detection survey, with attacked forest inside a 2016–2024 spruce beetle polygon, unattacked forest surveyed within 10 km but never inside one, and area under the curve (AUC)."
 ra <- region_auc[, colnames(region_auc) != "copper"]  # the three regions of the test; the Copper River basin is in Table S1 of the supplement
 rt <- data.frame(region = region_names[colnames(ra)], sus_a = sprintf("%.0f", 100 * ra["above_dead", ]), sus_u = sprintf("%.0f", 100 * ra["above_living", ]), auc = sprintf("%.2f", ra["AUC_VV", ]),
   vv_a = sprintf("%.1f", ra["VV_dead", ]), vv_u = sprintf("%.1f", ra["VV_living", ]), n_a = format(ra["dead", ], big.mark = " "), n_u = format(ra["living", ], big.mark = " "))
@@ -1983,7 +1950,7 @@ Earlier remote sensing mapped spruce beetle mortality from the change in Landsat
 
 The second hypothesis applied the finding on tall stands to the stand hazard rating. Since @Schmid_1976 [p. 1], that rating had scored stands 'on the basis of physiographic location, tree diameter, basal area, and percentage of spruce in the canopy'. The ratings in use took diameter, basal area and spruce proportion from a field inventory [@Fettig_2026, p. 8]. The map gave the stand structure part of such a rating at 90 m across Alaska's forest, from freely available data. The Forest Service had rated hazard across Alaska in 2012, before the outbreak, at 240 m from modelled host layers [@Krist_2014]. On the strip and in `r c("none", "one", "two", "each")[1 + sum(nidrm_cmp["AUC_VV", c("kenai", "matsu", "interior")] > nidrm_cmp["AUC_loss", c("kenai", "matsu", "interior")])]` of the three regions, the radar map ranked the stands the beetle attacked better than that modelled map. Its composite layer ranked near chance everywhere.
 
-The map rated hazard and not risk, a distinction @Reynolds_1994 [p. 2089] drew. In that study, a panel of experts set stand hazard and windthrown trees as 'the two most important factors determining risk of a spruce beetle outbreak'. The map included no windthrow, no beetle population and no spruce proportion. A tall birch or aspen stand therefore scored as a tall spruce stand would, so the map needed a stand type map beside it. The map located stands for the treatment @Hard_1985b [p. 2] prescribed before the beetle arrived, 'Mark all spruce trees 14 inches (36 cm) or larger in diameter for removal regardless of growth rate'.
+The map rated hazard and not risk, a distinction @Reynolds_1994 \[p. 2089\] drew. In that study, a panel of experts set stand hazard and windthrown trees as 'the two most important factors determining risk of a spruce beetle outbreak'. The map included no windthrow, no beetle population and no spruce proportion. A tall birch or aspen stand therefore scored as a tall spruce stand would, so the map needed a stand type map beside it. The map located stands for the treatment @Hard_1985b [p. 2] prescribed before the beetle arrived, 'Mark all spruce trees 14 inches (36 cm) or larger in diameter for removal regardless of growth rate'.
 
 ## Stand height
 
@@ -2019,7 +1986,7 @@ None declared.
 
 # Data availability statement
 
-The data underlying this article are available in Google Earth Engine as the public assets `projects/srmurphy/assets/sbsa/sbsa_90m_v1`, the 90 m map of pre-outbreak backscatter with its forest share band, and `projects/srmurphy/assets/sbsa/sbsa_class_v1`, its susceptibility classes, and in the article and in its online supplementary material. The map files and a copy of the code repository are in Zenodo at https://doi.org/10.5281/zenodo.24616032. The code repository is at https://github.com/seamusrobertmurphy/deep-learn-alaska-spruce-beetle. The datasets were derived from publicly available sources. The dead spruce crown labels of @Zwieback_2024 are in Zenodo at https://doi.org/10.5281/zenodo.10569990 [@Zwieback_2024_data]. The spruce beetle outbreak severity map of Southcentral Alaska is in Zenodo at https://doi.org/10.5281/zenodo.8423568 [@Zwieback_2023_data], which has no declared licence. The aerial detection survey damage polygons of the United States Forest Service, Alaska Region, are at https://www.fs.usda.gov/foresthealth/docs/IDS_Data_for_Download/AK_Region10_AllYears.gdb.zip. The Forest Inventory and Analysis plot and tree tables for Alaska are at https://apps.fs.usda.gov/fia/datamart/. The conifer top cover of @Macander_2022 is in the Oak Ridge National Laboratory Distributed Active Archive Center at https://doi.org/10.3334/ORNLDAAC/2032. The Sentinel-1 ground range detected scenes (COPERNICUS/S1_GRD), the Copernicus GLO-30 digital elevation model, and the ALOS PALSAR yearly mosaics were read in Google Earth Engine. The ArcticDEM and 3DEP elevation models, the LANDFIRE existing vegetation type, and the TIGER boundary files were also read there, all under their catalogue names.
+The data underlying this article are available in Google Earth Engine as the public assets `projects/srmurphy/assets/sbsa/sbsa_90m_v1`, the 90 m map of pre-outbreak backscatter with its forest share band, and `projects/srmurphy/assets/sbsa/sbsa_class_v1`, its susceptibility classes, and in the article and in its online supplementary material. The map files and a copy of the code repository are in Zenodo at https://doi.org/10.5281/zenodo.24616032. The code repository is at https://github.com/seamusrobertmurphy/spruce-beetle-hazard-map. The datasets were derived from publicly available sources. The dead spruce crown labels of @Zwieback_2024 are in Zenodo at https://doi.org/10.5281/zenodo.10569990 [@Zwieback_2024_data]. The spruce beetle outbreak severity map of Southcentral Alaska is in Zenodo at https://doi.org/10.5281/zenodo.8423568 [@Zwieback_2023_data], which has no declared licence. The aerial detection survey damage polygons of the United States Forest Service, Alaska Region, are at https://www.fs.usda.gov/foresthealth/docs/IDS_Data_for_Download/AK_Region10_AllYears.gdb.zip. The Forest Inventory and Analysis plot and tree tables for Alaska are at https://apps.fs.usda.gov/fia/datamart/. The conifer top cover of @Macander_2022 is in the Oak Ridge National Laboratory Distributed Active Archive Center at https://doi.org/10.3334/ORNLDAAC/2032. The Sentinel-1 ground range detected scenes (COPERNICUS/S1_GRD), the Copernicus GLO-30 digital elevation model, and the ALOS PALSAR yearly mosaics were read in Google Earth Engine. The ArcticDEM and 3DEP elevation models, the LANDFIRE existing vegetation type, and the TIGER boundary files were also read there, all under their catalogue names.
 
 # References
 

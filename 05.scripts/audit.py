@@ -40,8 +40,8 @@ SET = ["supplementary", "cover-letter"]  # beside the manuscript and its source,
 CANON = {"hypotheses": "two", "steps": "five", "regions": ("three", "four"), "survey regions": "three", "test regions": "three",
          "plot regions": "four", "comparisons": "four", "reference datasets": "three"}  # charter item 7 of the revision brief; three survey and four plot regions since decision J of 2026-11-19, so a bare count of regions may be either
 COUNT_WORDS = "one|two|both|three|four|five|six|seven|eight|nine|ten"
-NAMES = {"ArcticDEM", "GLO", "DeLong", "WorldView", "ALOS", "VV", "VH", "HV", "HH"}  # product, sensor and person names written with two capitals, not abbreviations;
-# the radar polarizations and the ALOS satellite name are left undefined, as the exemplar papers do, set by Seamus on 2026-11-28
+NAMES = {"ArcticDEM", "GLO", "DeLong", "WorldView", "ALOS", "VV", "VH", "HV", "HH", "NDVI", "PALSAR", "LANDFIRE"}  # product, sensor and person names written with two capitals, not abbreviations;
+# the radar polarizations, NDVI, PALSAR and the ALOS satellite name are left undefined, as the exemplar papers do, set by Seamus on 2026-11-28
 UNITS = ["dB"]  # unit abbreviations with one capital, which the capital pattern misses
 NUM = re.compile(r"(?<![\d.,])(?:\d{1,3}(?:[,  ]\d{3})+|\d+)(?:\.\d+)?(?!\d)")
 BORROWED = re.compile(r"\b(?:Tables?|Figs?\.|Figures?|Box(?:es)?)\s+[A-Z]?\d+(?:[.\-–]\d+)+")
@@ -126,6 +126,8 @@ def strip_source(src):
 def keys_in(text):
     keys = set()
     for m in KEY.finditer(text):
+        if text[max(0, m.start() - 1):m.start() + 1].startswith("\\"):  # "\@" is an escaped at sign, as in an email address, which pandoc does not read as a citation
+            continue
         k = m.group(1).rstrip(".:#$%&-+?<>~/")
         if not re.match(r"(fig|tbl|eq|sec|lst)-", k):
             keys.add(k)
@@ -259,7 +261,7 @@ def check_count(ms):
 def defined(abbr, legend):
     """True if the legend defines the abbreviation, as "(NDVI)", "NDVI, the", "NDVI is", "NDVI the", "PALSAR-2 is" or "HV and HH the", or in the list form of 2026-11-26, "MSI, Multispectral" and "VV, VH, HV and HH, radar"."""
     a = re.escape(abbr) + r"(?:-\d+)?"  # a numbered name, such as PALSAR-2, defines its stem
-    return re.search(rf"\({a}\)|(?<![A-Za-z]){a},\s+(?:the\s+)?[A-Za-z]|(?<![A-Za-z]){a}\s+and\s+[A-Za-z][\w-]*,\s|(?<![A-Za-z]){a}(?:\s+and\s+[A-Za-z][\w-]*)?\s+(?:is|are|the|means|denotes|stands for)\s|(?<![A-Za-z]){a}\s*=", legend) is not None
+    return re.search(rf"\({a}[);]|(?<![A-Za-z]){a},\s+(?:the\s+)?[A-Za-z]|(?<![A-Za-z]){a}\s+and\s+[A-Za-z][\w-]*,\s|(?<![A-Za-z]){a}(?:\s+and\s+[A-Za-z][\w-]*)?\s+(?:is|are|the|means|denotes|stands for)\s|(?<![A-Za-z]){a}\s*=", legend) is not None
 
 
 TABLE_CAP = re.compile(r"Table\s+(S\s?\d+|\d+)\b")  # Table 1 of the manuscript and Table S1 of the supplement, before or after supplement-labels.py closes "Table S 1"
