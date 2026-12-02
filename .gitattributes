@@ -1,0 +1,4 @@
+02.inputs/covariates/conifer_topcover_2015_alaska.tif filter=lfs diff=lfs merge=lfs -text
+02.inputs/covariates/conifer_topcover_2020_alaska.tif filter=lfs diff=lfs merge=lfs -text
+02.inputs/fia-alaska/AK_TREE.csv filter=lfs diff=lfs merge=lfs -text
+03.outputs/sbsa-v1/sbsa_90m_v1.tif filter=lfs diff=lfs merge=lfs -text
