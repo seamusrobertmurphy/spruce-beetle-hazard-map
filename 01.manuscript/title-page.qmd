@@ -14,4 +14,4 @@ Seamus Robert Murphy^a,\*^
 
 \* Corresponding author. Email seamusrobertmurphy@gmail.com. ORCID 0000-0002-1792-0351.
 
-Research paper submitted to Forestry, An International Journal of Forest Research, `r format(Sys.Date(), "%d %B %Y")`.
+Research paper submitted to Forestry, An International Journal of Forest Research, `r sub("^0", "", format(Sys.Date(), "%d %B %Y"))`.

@@ -87,34 +87,6 @@ ggplot() +
 
 Alt text: Two rows of nine boxes in processing order, the four Sentinel-1 Toolbox steps on top and five later steps below.
 
-```{r}
-#| label: tbl-coverage
-#| echo: true
-#| tbl-cap: "Survey coverage and area under the curve (AUC) of the three survey regions and Copper
-#|   River basin, with years flown as the median 2016–2024 survey years per sampled cell."
-# Read from the tables the manuscript's chunks save, so the supplement renders after the manuscript.
-ra <- as.matrix(read.csv("03.outputs/statewide_regions.csv", row.names = 1))
-sc <- as.matrix(read.csv("03.outputs/survey_coverage.csv", row.names = 1))
-op <- as.matrix(read.csv("03.outputs/optical_regions.csv", row.names = 1))
-nd <- as.matrix(read.csv("03.outputs/nidrm_comparison.csv", row.names = 1))
-rg <- c(kenai = "Kenai Peninsula", matsu = "Matanuska-Susitna Borough", interior = "Interior",
-        copper = "Copper River basin, set apart")
-tb <- data.frame(Region = unname(rg), Attacked = format(ra["dead", names(rg)], big.mark = "\u2009"),
-                 Unattacked = format(ra["living", names(rg)], big.mark = "\u2009"),
-                 `Years flown, attacked` = sprintf("%g", sc["years_flown_attacked", names(rg)]),
-                 `Years flown, unattacked` = sprintf("%g", sc["years_flown_unattacked", names(rg)]),
-                 `AUC, VV` = sprintf("%.2f", ra["AUC_VV", names(rg)]),
-                 `AUC, red` = sprintf("%.2f", op["AUC_red", names(rg)]),
-                 `AUC, hazard map` = sprintf("%.2f", nd["AUC_loss", names(rg)]),
-                 check.names = FALSE)
-ft <- flextable::flextable(tb) |>
-  flextable::fontsize(size = 11, part = "all") |>
-  flextable::align(align = "center", part = "header") |>
-  flextable::align(j = 2:8, align = "right", part = "body") |>
-  flextable::padding(padding.top = 1, padding.bottom = 1, part = "all")
-flextable::set_table_properties(ft, layout = "autofit", width = 1)
-```
-
 # Supplementary methods
 
 ```{r}
@@ -134,73 +106,14 @@ fit_folds <- read.csv("03.outputs/diagnostics_fit_folds.csv")
 ff <- match(fit_tab$model, fit_folds$model)
 fit_tab$ratio <- ifelse(is.na(ff), fit_tab$ratio, fit_folds$ratio[ff])
 fit_tab$U_bias <- ifelse(is.na(ff), fit_tab$U_bias, fit_folds$U_bias[ff])
+# the row labels as the main text prints them, the saved tables keeping their keys
+lab <- function(x) sub("PALSAR L-band", "PALSAR-2 L-band",
+                       sub("statewide product", "statewide map", x))
 ```
-
-The stand test, the temporal network, the logistic fits and the canopy heights were run beside the tests of the first hypothesis. None of them set the threshold or entered the map.
-
-## Stand test
-
-The first hypothesis was first tested on the stands of the crown label areas of @Zwieback_2024. For every month from October 2014 to August 2021, the month of the label image, the median backscatter of each orbit was composited. Each scene was corrected for slope and smoothed by a focal mean of radius 1.5 cells before the median. The composite was sampled at the centre of every 10 m cell of every label area. VV, the signal sent and received in vertical polarization, was read on both orbits. VH, the signal sent vertically and received horizontally, was read on both orbits from June 2017. Before then, it was read on the ascending orbit alone, in scattered months from April 2015. A month without a scene took the linear interpolation of its neighbours. Each 512 m area was divided into 90 m stands. Every stand wholly inside its area took the mean dead crown fraction and the mean backscatter, in linear power, of its 81 cells of 10 m. The stands were classed as in the main text, attacked at a dead crown fraction of 0.01 or more. Unattacked stands held no dead crown and a conifer top cover of 5% or more. The training areas held `r stand_acc$dead` attacked and `r stand_acc$alive` unattacked stands. The mean backscatter of October 2014 to December 2016 was scored against the classes by the area under the curve. The change in VV from that period to June 2019 to August 2021 was scored the same way and tested with a Welch *t*-test. The conifer top cover of each stand was scored alone, to test whether the backscatter measured canopy density.
-
-## Temporal network
-
-To test whether the full monthly series added to the mean backscatter, a temporal convolutional network [@Pelletier_2019] was trained on the series of each stand. It ran in the sits package [@Simoes_2021] for up to 60 epochs, stopping after 10 epochs without improvement. One design read VV of both orbits from October 2014, and a second read all four bands from June 2017. The training areas were dealt into five spatial folds of 15 km hexagons by blockCV [@Valavi_2019]. Each fold was predicted by a network trained on the other four. A stand was classed attacked at a predicted probability of 0.5 or more. The network was scored by the area under the curve and by the F1 score. The F1 score was the harmonic mean of one minus the commission error and one minus the omission error of the attacked class. Its root mean square error was computed on the held-out folds and on each fold network's own training stands. The ratio of the two measured overfitting, rejected above 1.1 as in @Murphy_2026. The mean of each band over the same months, with no training, was scored beside it.
-
-## Logistic fits
-
-Logistic regressions of the attacked and unattacked cells of the severity map tested whether a second source added to the ranking of the first. Each source was fitted alone and in combination on the `r format(fit_tab$n[1], big.mark = " ")` labelled cells with every source but the ArcticDEM height. Each fit was scored by the metric set of @Murphy_2026.
-
-1. Nagelkerke's R² [@Nagelkerke_1991], tested against the null fit by the likelihood ratio test.
-2. The Hosmer-Lemeshow statistic over ten groups of fitted probability, which tested calibration [@Hosmer_1980].
-3. The Brier score, the mean squared error of the fitted probability against the label [@Brier_1950].
-4. The root mean square error, the same error relative to the mean of the label, and the mean absolute error.
-5. Moran's I of the residuals over the eight nearest labelled cells [@Moran_1950], which tested their clustering in space.
-6. The Durbin-Watson statistic of the residuals in cell order [@Durbin_1950].
-7. The overfitting ratio, the cross-validated root mean square error divided by the full root mean square error, rejected above 1.1 [@Valbuena_2017; @Murphy_2026].
-8. The bias share of Theil's U on the held-out predictions [@Theil_1966].
-
-The folds were the five spatial folds of the main text, each about 10 km of the strip's length. The temporal network's row of Table S2 was scored on the crown label stands, without R² and the Hosmer-Lemeshow test.
-
-```{r}
-#| label: tbl-fit
-#| echo: true
-#| tbl-cap: "Fit and overfitting diagnostics of the logistic fits and the crown-label network, with
-#|   Nagelkerke's R², root mean square error (RMSE), relative RMSE (rRMSE), mean absolute error
-#|   (MAE), RMSE ratio overfitted above 1.1 (Valbuena et al. 2017; Murphy et al. 2026) and residual
-#|   autocorrelation (Moran's I) (* p ≤ 0.05, ** p ≤ 0.01, *** p ≤ 0.001, **** p ≤ 0.0001)."
-# Read from the table the diagnostics chunk of the manuscript saves; moved whole from the main text
-# on 2026-11-19 under decision 26.
-stars <- function(p) ifelse(is.na(p), "",
-                            ifelse(p <= 0.0001, "****",
-                                   ifelse(p <= 0.001, "***",
-                                          ifelse(p <= 0.01, "**", ifelse(p <= 0.05, "*", "")))))
-tf <- data.frame(Model = fit_tab$model, n = format(fit_tab$n, big.mark = "\u2009"),
-                 `R²` = ifelse(is.na(fit_tab$R2), "",
-                               paste0(sprintf("%.3f", fit_tab$R2), stars(fit_tab$p_R2))),
-                 `Hosmer-Lemeshow` = ifelse(is.na(fit_tab$HL), "",
-                                            paste0(sprintf("%.0f", fit_tab$HL),
-                                                   stars(fit_tab$p_HL))),
-                 Brier = sprintf("%.3f", fit_tab$Brier), RMSE = sprintf("%.3f", fit_tab$RMSE),
-                 `rRMSE (%)` = sprintf("%.1f", fit_tab$rRMSE), MAE = sprintf("%.3f", fit_tab$MAE),
-                 `RMSE ratio` = sprintf("%.2f", fit_tab$ratio),
-                 `Theil's U bias` = sprintf("%.3f", fit_tab$U_bias),
-                 `Moran's I` = paste0(sprintf("%.3f", fit_tab$I), stars(fit_tab$p_I)),
-                 `Durbin-Watson` = sprintf("%.2f", fit_tab$DW), check.names = FALSE)
-ft_fit <- flextable::flextable(tf) |>
-  flextable::fontsize(size = 11, part = "all") |>
-  flextable::align(align = "center", part = "header") |>
-  flextable::align(j = 2:12, align = "right", part = "body") |>
-  flextable::padding(padding.top = 1, padding.bottom = 1, part = "all")
-flextable::set_table_properties(ft_fit, layout = "autofit", width = 1)
-```
-
-## Canopy heights
-
-Canopy height was read as a surface model less the 10 m terrain model of the United States Geological Survey 3D Elevation Program. The Copernicus GLO-30 surface model came from X-band radar of 2011 to 2015, and the ArcticDEM mosaic from optical stereo imagery at 2 m [@Porter_2023]. Each was averaged into the 90 m cells of the severity map. Each was scored as the mean backscatter was, by the area under the curve and by Spearman's rank correlation with the dead crown fraction over the forest cells.
 
 ## Study steps
 
-@tbl-steps gives the data, dates, operation and output of each step of the study, and Figure 2 of the main text draws them.
+@tbl-steps presented the data, dates, operation and output of each step of the study, and Figure 2 of the main text showed them.
 
 ```{r}
 #| label: tbl-steps
@@ -266,6 +179,68 @@ ft_steps <- flextable::flextable(steps) |>
 flextable::set_table_properties(ft_steps, layout = "autofit", width = 1)
 ```
 
+The stand test, the temporal network, the logistic fits and the canopy heights were run beside the tests of the first hypothesis. None of them set the threshold or entered the map.
+
+## Stand test
+
+The first hypothesis was first tested on the stands of the crown label areas of @Zwieback_2024. For every month from October 2014 to August 2021, the month of the label image, the median backscatter of each orbit was composited. Each scene was corrected for slope and smoothed by a focal mean of radius 1.5 cells before the median. The composite was sampled at the centre of every 10 m cell of every label area. VV, the signal sent and received in vertical polarization, was read on both orbits. VH, the signal sent vertically and received horizontally, was read on both orbits from June 2017. Before then, it was read on the ascending orbit alone, in scattered months from April 2015. A month without a scene took the linear interpolation of its neighbours. Each 512 m area was divided into 90 m stands. Every stand wholly inside its area took the mean dead crown fraction and the mean backscatter, in linear power, of its 81 cells of 10 m. The stands were classed as in the main text, attacked at a dead crown fraction of 0.01 or more. Unattacked stands held no dead crown and a conifer top cover of 5% or more. The training areas held `r stand_acc$dead` attacked and `r stand_acc$alive` unattacked stands. The mean backscatter of October 2014 to December 2016 was scored against the classes by the area under the curve. The change in VV from that period to June 2019 to August 2021 was scored the same way and tested with a Welch *t*-test. The conifer top cover of each stand was scored alone, to test whether the backscatter measured canopy density.
+
+## Temporal network
+
+To test whether the full monthly series added to the mean backscatter, a temporal convolutional network [@Pelletier_2019] was trained on the series of each stand. It ran in the sits package [@Simoes_2021] for up to 60 epochs, stopping after 10 epochs without improvement. One design read VV of both orbits from October 2014, and a second read all four bands from June 2017. The training areas were dealt into five spatial folds of 15 km hexagons by blockCV [@Valavi_2019]. Each fold was predicted by a network trained on the other four. A stand was classed attacked at a predicted probability of 0.5 or more. The network was scored by the area under the curve and by the F1 score. The F1 score was the harmonic mean of one minus the commission error and one minus the omission error of the attacked class. Its root mean square error was computed on the held-out folds and on each fold network's own training stands. The ratio of the two measured overfitting, rejected above 1.1 as in @Murphy_2026. The mean of each band over the same months, with no training, was scored beside it.
+
+## Logistic fits
+
+Logistic regressions of the attacked and unattacked cells of the severity map tested whether a second source added to the ranking of the first. Each source was fitted alone and in combination on the `r format(fit_tab$n[1], big.mark = " ")` labelled cells with every source but the ArcticDEM height. Each fit was scored by the metric set of @Murphy_2026.
+
+1. Nagelkerke's R² [@Nagelkerke_1991], tested against the null fit by the likelihood ratio test.
+2. The Hosmer-Lemeshow statistic over ten groups of fitted probability, which tested calibration [@Hosmer_1980].
+3. The Brier score, the mean squared error of the fitted probability against the label [@Brier_1950].
+4. The root mean square error, the same error relative to the mean of the label, and the mean absolute error.
+5. Moran's I of the residuals over the eight nearest labelled cells [@Moran_1950], which tested their clustering in space.
+6. The Durbin-Watson statistic of the residuals in cell order [@Durbin_1950].
+7. The overfitting ratio, the cross-validated root mean square error divided by the full root mean square error, rejected above 1.1 [@Valbuena_2017; @Murphy_2026].
+8. The bias share of Theil's U on the held-out predictions [@Theil_1966].
+
+The folds were the five spatial folds of the main text, each about 10 km of the strip's length. The temporal network's row of Table S2 was scored on the crown label stands, without R² and the Hosmer-Lemeshow test.
+
+```{r}
+#| label: tbl-fit
+#| echo: true
+#| tbl-cap: "Fit and overfitting diagnostics of the logistic fits and the crown-label network, with
+#|   Nagelkerke's R², root mean square error (RMSE), relative RMSE (rRMSE), mean absolute error
+#|   (MAE), RMSE ratio overfitted above 1.1 (Valbuena et al. 2017; Murphy et al. 2026) and residual
+#|   autocorrelation (Moran's I) (* p ≤ 0.05, ** p ≤ 0.01, *** p ≤ 0.001, **** p ≤ 0.0001)."
+# Read from the table the diagnostics chunk of the manuscript saves; moved whole from the main text
+# on 2026-11-19 under decision 26.
+stars <- function(p) ifelse(is.na(p), "",
+                            ifelse(p <= 0.0001, "****",
+                                   ifelse(p <= 0.001, "***",
+                                          ifelse(p <= 0.01, "**", ifelse(p <= 0.05, "*", "")))))
+tf <- data.frame(Model = lab(fit_tab$model), n = format(fit_tab$n, big.mark = "\u2009"),
+                 `R²` = ifelse(is.na(fit_tab$R2), "",
+                               paste0(sprintf("%.3f", fit_tab$R2), stars(fit_tab$p_R2))),
+                 `Hosmer-Lemeshow` = ifelse(is.na(fit_tab$HL), "",
+                                            paste0(sprintf("%.0f", fit_tab$HL),
+                                                   stars(fit_tab$p_HL))),
+                 Brier = sprintf("%.3f", fit_tab$Brier), RMSE = sprintf("%.3f", fit_tab$RMSE),
+                 `rRMSE (%)` = sprintf("%.1f", fit_tab$rRMSE), MAE = sprintf("%.3f", fit_tab$MAE),
+                 `RMSE ratio` = sprintf("%.2f", fit_tab$ratio),
+                 `Theil's U bias` = sprintf("%.3f", fit_tab$U_bias),
+                 `Moran's I` = paste0(sprintf("%.3f", fit_tab$I), stars(fit_tab$p_I)),
+                 `Durbin-Watson` = sprintf("%.2f", fit_tab$DW), check.names = FALSE)
+ft_fit <- flextable::flextable(tf) |>
+  flextable::fontsize(size = 11, part = "all") |>
+  flextable::align(align = "center", part = "header") |>
+  flextable::align(j = 2:12, align = "right", part = "body") |>
+  flextable::padding(padding.top = 1, padding.bottom = 1, part = "all")
+flextable::set_table_properties(ft_fit, layout = "autofit", width = 1)
+```
+
+## Canopy heights
+
+Canopy height was read as a surface model less the 10 m terrain model of the United States Geological Survey 3D Elevation Program. The Copernicus GLO-30 surface model came from X-band radar of 2011 to 2015, and the ArcticDEM mosaic from optical stereo imagery at 2 m [@Porter_2023]. Each was averaged into the 90 m cells of the severity map. Each was scored as the mean backscatter was, by the area under the curve and by Spearman's rank correlation with the dead crown fraction over the forest cells.
+
 # Supplementary results
 
 ```{r}
@@ -291,9 +266,37 @@ fg_s <- as.matrix(read.csv("03.outputs/fia_ground.csv", row.names = 1))
 fr_s <- as.matrix(read.csv("03.outputs/fia_remote.csv", row.names = 1))
 ```
 
+```{r}
+#| label: tbl-coverage
+#| echo: true
+#| tbl-cap: "Survey coverage and area under the curve (AUC) of the three survey regions and Copper
+#|   River basin, with years flown as the median 2016–2024 survey years per sampled cell."
+# Read from the tables the manuscript's chunks save, so the supplement renders after the manuscript.
+ra <- as.matrix(read.csv("03.outputs/statewide_regions.csv", row.names = 1))
+sc <- as.matrix(read.csv("03.outputs/survey_coverage.csv", row.names = 1))
+op <- as.matrix(read.csv("03.outputs/optical_regions.csv", row.names = 1))
+nd <- as.matrix(read.csv("03.outputs/nidrm_comparison.csv", row.names = 1))
+rg <- c(kenai = "Kenai Peninsula", matsu = "Matanuska-Susitna Borough", interior = "Interior",
+        copper = "Copper River basin, set apart")
+tb <- data.frame(Region = unname(rg), Attacked = format(ra["dead", names(rg)], big.mark = "\u2009"),
+                 Unattacked = format(ra["living", names(rg)], big.mark = "\u2009"),
+                 `Years flown, attacked` = sprintf("%g", sc["years_flown_attacked", names(rg)]),
+                 `Years flown, unattacked` = sprintf("%g", sc["years_flown_unattacked", names(rg)]),
+                 `AUC, VV` = sprintf("%.2f", ra["AUC_VV", names(rg)]),
+                 `AUC, red` = sprintf("%.2f", op["AUC_red", names(rg)]),
+                 `AUC, hazard map` = sprintf("%.2f", nd["AUC_loss", names(rg)]),
+                 check.names = FALSE)
+ft <- flextable::flextable(tb) |>
+  flextable::fontsize(size = 11, part = "all") |>
+  flextable::align(align = "center", part = "header") |>
+  flextable::align(j = 2:8, align = "right", part = "body") |>
+  flextable::padding(padding.top = 1, padding.bottom = 1, part = "all")
+flextable::set_table_properties(ft, layout = "autofit", width = 1)
+```
+
 ## Strip diagnostics
 
-@tbl-diagnostics gives the separability and classification accuracy of each source on the strip.
+@tbl-diagnostics presented the separability and classification accuracy of each source on the strip.
 
 ```{r}
 #| label: tbl-diagnostics
@@ -309,7 +312,7 @@ stars <- function(p) ifelse(is.na(p), "",
                             ifelse(p <= 0.0001, "****",
                                    ifelse(p <= 0.001, "***",
                                           ifelse(p <= 0.01, "**", ifelse(p <= 0.05, "*", "")))))
-dt <- data.frame(Source = ds$source, `Attacked cells` = format(ds$dead, big.mark = "\u2009"),
+dt <- data.frame(Source = lab(ds$source), `Attacked cells` = format(ds$dead, big.mark = "\u2009"),
                  `Unattacked cells` = format(ds$living, big.mark = "\u2009"),
                  M = ifelse(is.na(ds$M), "", paste0(f2(ds$M), stars(ds$p_M))),
                  `AUC (95% CI)` = sprintf("%.2f (%.2f, %.2f)", ds$AUC, ds$AUC_lo, ds$AUC_hi),
@@ -346,7 +349,7 @@ The GLO-30 and ArcticDEM surface minus terrain heights ranked attacked above una
 
 ## Copper River plots
 
-The inventory plots of the Copper River basin were set apart with its survey test. On its `r fg_s["both", "copper"]` plots holding both live and dead white spruce, the dead trees were thicker, `r sprintf("%.1f", fg_s["dia_dead", "copper"])` against `r sprintf("%.1f", fg_s["dia_live", "copper"])` cm (paired Wilcoxon signed-rank test, *V* = `r format(fg_s["V_dia", "copper"], big.mark = " ")`, `r pfmt(fg_s["p_dia", "copper"])`), but not significantly taller (*V* = `r format(fg_s["V_ht", "copper"], big.mark = " ")`, `r pfmt(fg_s["p_ht", "copper"])`). There, the map's mean backscatter rose with the height of each plot's tallest white spruce (Spearman's *r*~s~ = `r sprintf("%.2f", fr_s["map.rho_ht", "copper"])`, `r pfmt(fr_s["map.p_ht", "copper"])`).
+The inventory plots of the Copper River basin were set apart with its survey test. On its `r fg_s["both", "copper"]` plots holding both live and dead white spruce, the dead trees were thicker, `r sprintf("%.1f", fg_s["dia_dead", "copper"])` against `r sprintf("%.1f", fg_s["dia_live", "copper"])` cm (paired Wilcoxon signed-rank test, *V* = `r format(fg_s["V_dia", "copper"], big.mark = " ")`, `r pfmt(fg_s["p_dia", "copper"])`). They were not significantly taller (*V* = `r format(fg_s["V_ht", "copper"], big.mark = " ")`, `r pfmt(fg_s["p_ht", "copper"])`). There, the map's mean backscatter rose with the height of each plot's tallest white spruce (Spearman's *r*~s~ = `r sprintf("%.2f", fr_s["map.rho_ht", "copper"])`, `r pfmt(fr_s["map.p_ht", "copper"])`).
 
 # References
 
