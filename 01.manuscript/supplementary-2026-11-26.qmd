@@ -1,6 +1,6 @@
 ---
 title: "Supplementary material"
-author: "Mapping stand susceptibility to spruce beetle outbreaks across Alaska using Sentinel-1 radar backscatter. Seamus Murphy, TÜV SÜD, 2187 Comox Ave, Comox, British Columbia V9M 1P5, Canada. seamusrobertmurphy@gmail.com."
+author: "Mapping spruce beetle susceptibility in Alaska's unattacked stands using Sentinel-1 radar backscatter. Seamus Murphy, TÜV SÜD, 2187 Comox Ave, Comox, British Columbia V9M 1P5, Canada. seamusrobertmurphy@gmail.com."
 format:
   docx:
     reference-doc: ../04.references/style-forestry-template.docx

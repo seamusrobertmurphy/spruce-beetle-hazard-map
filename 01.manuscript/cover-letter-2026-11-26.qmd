@@ -31,7 +31,7 @@ Editor-in-Chief, Forestry, An International Journal of Forest Research
 
 Dear Dr Fassnacht,
 
-Thank you for reading Forestry-2026-310 a second time. This is the new submission you offered on 8 November to consider, titled "Mapping stand susceptibility to spruce beetle outbreaks across Alaska using Sentinel-1 radar backscatter". It asks whether radar recorded before the outbreak ranked the stands the beetle later attacked above unattacked stands, and could predict susceptible stands across Alaska.
+Thank you for reading Forestry-2026-310 a second time. This is the new submission you offered on 8 November to consider, titled "Mapping spruce beetle susceptibility in Alaska's unattacked stands using Sentinel-1 radar backscatter". It asks whether radar recorded before the outbreak ranked the stands the beetle later attacked above unattacked stands, and could predict susceptible stands across Alaska.
 
 On innovation, the map came from radar of October 2014 to December 2016, largely before the outbreak reached the Susitna valley and uninterrupted by cloud. It was tested against the outbreak that followed. On the 2021 severity map, it ranked attacked above unattacked stands with an area under the curve of `r sprintf("%.2f", strip_a$AUC)`, and overall accuracy was `r sprintf("%.0f", 100 * strip_a$acc_VV)`%. Candotti et al. (2026) named a 'lack of remote sensing-assisted large-scale assessments of susceptibility to disturbance', and none of the susceptibility studies they listed used radar.
 

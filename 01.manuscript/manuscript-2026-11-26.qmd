@@ -1,5 +1,5 @@
 ---
-title: "Mapping stand susceptibility to spruce beetle outbreaks across Alaska using Sentinel-1 radar backscatter"
+title: "Mapping spruce beetle susceptibility in Alaska's unattacked stands using Sentinel-1 radar backscatter"
 filters:
   - ../02.inputs/strip-title.lua
 keywords:
@@ -157,7 +157,7 @@ map_frame <- function(title, legend = tmap::tm_pos_out("right", "center"), ...) 
 ```
 
 ::: {custom-style="Title"}
-Mapping stand susceptibility to spruce beetle outbreaks across Alaska using Sentinel-1 radar backscatter
+Mapping spruce beetle susceptibility in Alaska's unattacked stands using Sentinel-1 radar backscatter
 :::
 
 ::: {custom-style="Author"}

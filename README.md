@@ -1,4 +1,4 @@
-# Mapping stand susceptibility to spruce beetle outbreaks across Alaska using Sentinel-1 radar backscatter
+# Mapping spruce beetle susceptibility in Alaska's unattacked stands using Sentinel-1 radar backscatter
 
 ## Abstract
 
