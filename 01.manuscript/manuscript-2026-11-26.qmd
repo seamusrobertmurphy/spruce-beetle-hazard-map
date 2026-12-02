@@ -4081,7 +4081,7 @@ write.csv(optical_coverage, cov_csv, row.names = FALSE)
 #| echo: true
 #| output: false
 # The release package for managers: the 90 m asset read back whole, clipped to the state, as Cloud
-# Optimized GeoTIFFs with a README, a licence and a QGIS style, zipped for one download from the
+# Optimized GeoTIFFs with a README and a QGIS style, zipped for one download from the
 # GitHub release, and the two assets opened to every Earth Engine user. The sources are those of
 # the statewide chunks above.
 release_dir <- "03.outputs/release"
@@ -4230,7 +4230,7 @@ if (!file.exists(release_zip) && !is.null(ee_module)) {
              file.path(release_dir, "README.md"))
   files <- c(full_tif, class_tif, paste0(class_tif, ".aux.xml"),
              file.path(release_dir,
-                       c("spruce_susceptibility_alaska_90m_class.qml", "README.md", "LICENSE.txt")))
+                       c("spruce_susceptibility_alaska_90m_class.qml", "README.md")))
   files <- files[file.exists(files)]
   # one archive, the GeoTIFFs stored without a second compression
   utils::zip(release_zip, files, flags = "-j -0")

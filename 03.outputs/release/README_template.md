@@ -18,7 +18,6 @@ The map is of stand structure, not of beetles. It says which stands are tall and
 | `spruce_susceptibility_alaska_90m.tif` | The four measured bands behind it, so that you can set your own threshold. 16-bit integers at 100 times the value, with the scale factor 0.01 written into the file. {{size_full}} MB. |
 | `spruce_susceptibility_alaska_90m_class.qml` | A QGIS style for the class map, with the legend below. |
 | `README.md` | This file. |
-| `LICENSE.txt` | CC BY 4.0. |
 
 Both GeoTIFFs are Cloud Optimized GeoTIFFs with internal overviews, on the Alaska Albers projection (EPSG:3338), 90 m cells, {{ncol}} columns by {{nrow}} rows, with the top left corner at x = {{x0}}, y = {{y1}} metres. They open directly in QGIS, ArcGIS Pro, R and Python with their projection.
 
@@ -91,6 +90,6 @@ Lang, N., Jetz, W., Schindler, K. and Wegner, J. D. (2023). A high-resolution ca
 
 Zwieback, S., Young-Robertson, J., Robertson, M., Tian, Y., Chang, Q., Morris, M., White, J. and Moan, J. (2024). Low-severity spruce beetle infestation mapped from high-resolution satellite imagery with a convolutional network. ISPRS Journal of Photogrammetry and Remote Sensing 212, 412 to 421. https://doi.org/10.1016/j.isprsjprs.2024.05.013
 
-## Licence and contact
+## Contact
 
-CC BY 4.0, see LICENSE.txt. Seamus Robert Murphy, seamusrobertmurphy@gmail.com. Problems with the files can be reported as issues on the GitHub repository.
+Seamus Robert Murphy, seamusrobertmurphy@gmail.com. Problems with the files can be reported as issues on the GitHub repository.
