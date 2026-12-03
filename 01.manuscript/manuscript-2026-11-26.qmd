@@ -3685,15 +3685,13 @@ Each year, the Forest Service's aerial detection survey mapped forest damage as 
 
 ## Training and prediction
 
-To test the first hypothesis, the mean backscatter and each dataset compared with it were scored on the strip. The score was the area under the receiver operating characteristic curve (AUC, @eq-auc). The AUC was the probability that a randomly drawn attacked cell ranked above an unattacked one. The term $R_i$ was the rank of attacked cell $i$ among all $n_d + n_l$ cells. The 95% confidence interval (CI) of the AUC followed @DeLong_1988. Their test also compared the mean backscatter with each Sentinel-2 value and with the hazard map, each set under a Holm correction [@Holm_1979].
-
-$$\mathrm{AUC} = \frac{\sum_{i \in D} R_i - n_d (n_d + 1) / 2}{n_d \, n_l}$$ {#eq-auc}
+To test the first hypothesis, the mean backscatter and each dataset compared with it were scored on the strip. The score was the area under the receiver operating characteristic curve (AUC). The AUC was the probability that a randomly drawn attacked cell ranked above an unattacked one. The 95% confidence interval (CI) of the AUC followed @DeLong_1988. Their test also compared the mean backscatter with each Sentinel-2 value and with the hazard map, each set under a Holm correction [@Holm_1979].
 
 Separability was measured by the index *M* of @Kaufman_1994, the difference of the class means over the sum of their standard deviations (@eq-m). An *M* above 1 was taken as good separability, and each difference was tested with the Wilcoxon rank-sum test. Spearman's rank correlation with the dead crown fraction was computed over the forest cells. The ranking was repeated within each LANDFIRE vegetation type [@Rollins_2009], to test whether the contrast occurred within a cover class or between host and non-host forest. Each sensor was also fitted alone in a logistic regression, described by Nagelkerke's R² [@Nagelkerke_1991], the root mean square error, the mean absolute error and Moran's I of the residuals [@Moran_1950\; Table S2].
 
 $$M = \frac{\lvert \mu_d - \mu_l \rvert}{\sigma_d + \sigma_l}$$ {#eq-m}
 
-The threshold of each was set on the same cells at the maximum of Youden's index [@Youden_1950], the sum of the two producer's accuracies less one (@eq-youden). The producer's accuracy of a class was the share of that class classified correctly. The terms $\mathrm{TP}(\tau)$ and $\mathrm{TN}(\tau)$ were the numbers of attacked and unattacked cells classified correctly at threshold $\tau$.
+The threshold of each was set on the same cells at the maximum of Youden's index [@Youden_1950], the sum of the two producer's accuracies less one (@eq-youden). The producer's accuracy of a class was the share of that class classified correctly. The terms $\mathrm{TP}(\tau)$ and $\mathrm{TN}(\tau)$ were the numbers of attacked and unattacked cells classified correctly at threshold $\tau$, out of $n_d$ attacked and $n_l$ unattacked cells.
 
 $$J(\tau) = \frac{\mathrm{TP}(\tau)}{n_d} + \frac{\mathrm{TN}(\tau)}{n_l} - 1$$ {#eq-youden}
 
