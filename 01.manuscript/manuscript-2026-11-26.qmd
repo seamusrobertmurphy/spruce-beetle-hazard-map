@@ -3701,9 +3701,7 @@ The map's Youden threshold, `r sprintf("%.2f", pooled_strip["thr_VV"])` dB, defi
 
 $$S(c) = \begin{cases} 1 & \bar{\gamma}^0(c) \geq \tau \\ 0 & \bar{\gamma}^0(c) < \tau \end{cases}$$ {#eq-class}
 
-At each threshold, the confusion matrix gave the producer's and user's accuracy of each class, its commission and omission errors, and Cohen's kappa [@Cohen_1960]. The overall accuracy was the share of all labelled cells classified correctly (@eq-oa), with its exact binomial 95% CI.
-
-$$\mathrm{OA}(\tau) = \frac{\mathrm{TP}(\tau) + \mathrm{TN}(\tau)}{n_d + n_l}$$ {#eq-oa}
+At each threshold, the confusion matrix gave the producer's and user's accuracy of each class, its commission and omission errors, and Cohen's kappa [@Cohen_1960]. The overall accuracy was the share of all labelled cells classified correctly, with its exact binomial 95% CI.
 
 To correct for class imbalance on the strip, each measure was recomputed on classes of equal size, drawn in whole 1 km blocks. Overfitting was tested on four tuned models of the attacked and unattacked cells, and on an untuned random forest. A logistic regression read the mean backscatter of the map. A random forest, a support vector machine and a gradient boosting model read the mean VV backscatter of the two orbits. Hyperparameters were tuned by 10-fold cross-validation repeated 5 times, and the values with the lowest root mean square error (RMSE) were kept. The models were then tested by spatial 5-fold cross-validation. The strip was divided along its length into five folds of equal cell count, each about 10 km long. In each of five iterations, the models were trained on four folds, 80% of the cells, and tested on the fifth. Whole sections of the strip were held out because neighbouring cells were autocorrelated over `r sprintf("%.2f", fold_blocks$range_m / 1000)` km [@Valavi_2019]. The overfitting ratio was the cross-validated RMSE divided by the full RMSE of the model trained on every cell. Models exceeding the 1.1 RMSE ratio threshold were rejected [@Valbuena_2017; @Murphy_2026].
 
