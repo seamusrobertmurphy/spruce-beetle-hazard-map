@@ -43,4 +43,4 @@ The full repo with version control can be cloned from https://github.com/seamusr
 
 ## Citation
 
-Murphy, S. R. (2026). Mapping spruce beetle susceptibility across Alaska's unattacked forest stands using Sentinel-1 radar backscatter [Data set]. Zenodo. https://doi.org/10.5281/zenodo.24616032
+Murphy, S. R. (2026). Mapping spruce beetle susceptibility across Alaska's unattacked forest stands using Sentinel-1 radar backscatter [Data set]. Zenodo. https://doi.org/10.5281/zenodo.24750105
