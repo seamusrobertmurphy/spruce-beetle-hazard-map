@@ -137,7 +137,7 @@ steps <- data.frame(
     paste("Mean backscatter; conifer top cover of 5% or more, or a LANDFIRE spruce type where it",
           "held no data west of 141° W"),
     paste0("Validation data, the aerial detection survey in three regions, ",
-           "the Copper River basin set apart, and ",
+           "the Copper River basin excluded, and ",
            fmt_n(sum(fg["plots", c("kenai", "matsu", "interior")])),
            " inventory plots with white spruce in the same regions"),
     paste("PALSAR-2 L-band HV and HH; change in Sentinel-1 VV; Sentinel-2 red, band 12 and NDVI;",
@@ -277,7 +277,7 @@ sc <- as.matrix(read.csv("03.outputs/survey_coverage.csv", row.names = 1))
 op <- as.matrix(read.csv("03.outputs/optical_regions.csv", row.names = 1))
 nd <- as.matrix(read.csv("03.outputs/nidrm_comparison.csv", row.names = 1))
 rg <- c(kenai = "Kenai Peninsula", matsu = "Matanuska-Susitna Borough", interior = "Interior",
-        copper = "Copper River basin, set apart")
+        copper = "Copper River basin, excluded")
 tb <- data.frame(Region = unname(rg), Attacked = format(ra["dead", names(rg)], big.mark = "\u2009"),
                  Unattacked = format(ra["living", names(rg)], big.mark = "\u2009"),
                  `Years flown, attacked` = sprintf("%g", sc["years_flown_attacked", names(rg)]),
@@ -349,7 +349,7 @@ The GLO-30 and ArcticDEM surface minus terrain heights ranked attacked above una
 
 ## Copper River plots
 
-The inventory plots of the Copper River basin were set apart with its survey test. On its `r fg_s["both", "copper"]` plots holding both live and dead white spruce, the dead trees were thicker, `r sprintf("%.1f", fg_s["dia_dead", "copper"])` against `r sprintf("%.1f", fg_s["dia_live", "copper"])` cm (paired Wilcoxon signed-rank test, *V* = `r format(fg_s["V_dia", "copper"], big.mark = " ")`, `r pfmt(fg_s["p_dia", "copper"])`). They were not significantly taller (*V* = `r format(fg_s["V_ht", "copper"], big.mark = " ")`, `r pfmt(fg_s["p_ht", "copper"])`). There, the map's mean backscatter rose with the height of each plot's tallest white spruce (Spearman's *r*~s~ = `r sprintf("%.2f", fr_s["map.rho_ht", "copper"])`, `r pfmt(fr_s["map.p_ht", "copper"])`).
+The inventory plots of the Copper River basin were excluded with its survey test. On its `r fg_s["both", "copper"]` plots holding both live and dead white spruce, the dead trees were thicker, `r sprintf("%.1f", fg_s["dia_dead", "copper"])` against `r sprintf("%.1f", fg_s["dia_live", "copper"])` cm (paired Wilcoxon signed-rank test, *V* = `r format(fg_s["V_dia", "copper"], big.mark = " ")`, `r pfmt(fg_s["p_dia", "copper"])`). They were not significantly taller (*V* = `r format(fg_s["V_ht", "copper"], big.mark = " ")`, `r pfmt(fg_s["p_ht", "copper"])`). There, the map's mean backscatter rose with the height of each plot's tallest white spruce (Spearman's *r*~s~ = `r sprintf("%.2f", fr_s["map.rho_ht", "copper"])`, `r pfmt(fr_s["map.p_ht", "copper"])`).
 
 # References
 
