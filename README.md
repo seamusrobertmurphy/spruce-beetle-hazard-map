@@ -132,7 +132,7 @@ In Alaska, the spruce beetle, *Dendroctonus rufipennis* (Kirby), killed the larg
 | 1. Mean backscatter | Sentinel-1 C-band VV backscatter, every interferometric wide swath scene over Alaska | October 2014 to December 2016 | Border noise masked, slope corrected, normalized to 38° incidence, aggregated to 90 m, averaged in linear power | Mean backscatter of every 90 m forest cell of Alaska |
 | 2. Training | Reference data, the severity map of Zwieback et al. (2024), 34 175 attacked and 6 747 unattacked cells of 90 m | WorldView-2 image of 2 August 2021 | Attacked ranked against unattacked cells by the area under the receiver operating characteristic curve and separated by M; threshold set by Youden's index; spatial 5-fold cross-validation of four tuned models; 1 000 draws of 5 000 cells of each class | Test of the first hypothesis; threshold of -8.24 dB, with overall accuracy, kappa and commission and omission errors |
 | 3. Prediction | Mean backscatter; conifer top cover of 5% or more, or a LANDFIRE spruce type where it held no data west of 141° W | October 2014 to December 2016; 2015 | Forest cells at or above the threshold rated susceptible | Susceptibility map of Alaska; susceptible forest by region and outside the outbreak |
-| 4. Validation | Validation data, the aerial detection survey in three regions, the Copper River basin set apart, and 708 inventory plots with white spruce in the same regions | 2016 to 2024; plots measured 1999 to 2025 | Area under the curve and area-weighted accuracy; paired Wilcoxon signed-rank test of dead against live white spruce | Test of the second hypothesis |
+| 4. Validation | Validation data, the aerial detection survey in three regions, the Copper River basin excluded, and 708 inventory plots with white spruce in the same regions | 2016 to 2024; plots measured 1999 to 2025 | Area under the curve and area-weighted accuracy; paired Wilcoxon signed-rank test of dead against live white spruce | Test of the second hypothesis |
 | 5. Comparison | PALSAR-2 L-band HV and HH; change in Sentinel-1 VV; Sentinel-2 red, band 12 and NDVI; Forest Service hazard map | 2015 and 2016; October 2014 to December 2016 against June 2019 to August 2021; summer 2016, with 2015 for clear days; 2012 | Scored as the mean backscatter, on the same cells | Benchmarks of the mean backscatter |
 
 **Table S2.** Fit and overfitting diagnostics of the logistic fits and the crown-label network, with Nagelkerke’s R², root mean square error (RMSE), relative RMSE (rRMSE), mean absolute error (MAE), RMSE ratio overfitted above 1.1 (Valbuena et al. 2017; Murphy et al. 2026) and residual autocorrelation (Moran’s I) (\* p ≤ 0.05, \*\* p ≤ 0.01, \*\*\* p ≤ 0.001, \*\*\*\* p ≤ 0.0001).
@@ -158,7 +158,7 @@ In Alaska, the spruce beetle, *Dendroctonus rufipennis* (Kirby), killed the larg
 | Kenai Peninsula | 4 998 | 4 900 | 4 | 4 | 0.71 | 0.51 | 0.58 |
 | Matanuska-Susitna Borough | 5 000 | 4 995 | 4 | 3 | 0.72 | 0.62 | 0.66 |
 | Interior | 5 000 | 4 147 | 4 | 4 | 0.60 | 0.65 | 0.52 |
-| Copper River basin, set apart | 2 323 | 4 999 | 1 | 2 | 0.37 | 0.52 | 0.37 |
+| Copper River basin, excluded | 2 323 | 4 999 | 1 | 2 | 0.37 | 0.52 | 0.37 |
 
 **Table S4.** Separability (M; Kaufman and Remer 1994) and accuracy of each sensor at its Youden threshold, with area under the curve (AUC; DeLong et al. 1988) and overall accuracy with 95% confidence intervals (CI), Cohen’s kappa, thresholds in decibels (dB) or reflectance, and Wilcoxon rank-sum significance (\* p ≤ 0.05, \*\* p ≤ 0.01, \*\*\* p ≤ 0.001, \*\*\*\* p ≤ 0.0001).
 
