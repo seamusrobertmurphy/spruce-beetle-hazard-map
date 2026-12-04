@@ -1256,7 +1256,7 @@ con_ak <- con_file(2020L)
 # the forest mask, the cover of 2015 before the outbreak reached the Susitna valley, uploaded once
 # from con_file(2015L) in the Earth Engine Code Editor with 255 as no data, and copied from
 # vvb-checks to manuscripts-personal on 2026-11-18
-con_asset <- file.path(asset_root, "conifer_topcover_2015_alaska")
+con_asset <- file.path(asset_root, "sbsa/conifer_topcover_2015_alaska")
 ```
 
 ```{r}
