@@ -369,6 +369,10 @@ sample_areas(pre_dir, function(g) {
 })
 ```
 
+<img src="../03.outputs/figures/fig-zwieback-data.png" width="100%" alt="Label areas">
+
+**Label areas** Crown label areas (black), severity map (yellow) and aerial survey damage (red), at 1:1,000,000.
+
 ```r
 read_dir <- function(dir) {
   files <- list.files(dir, "\\.csv$", full.names = TRUE)
@@ -679,6 +683,28 @@ stand_scale <- data.frame(
 )
 ```
 
+```r
+stand_scale$cell_m <- factor(stand_scale$cell_m, c("10", "30", "90"))
+nudge <- position_dodge(0.25)
+ggplot(stand_scale, aes(cell_m, auc, colour = band, group = band)) +
+  geom_line(position = nudge) +
+  geom_pointrange(aes(ymin = lo, ymax = hi), position = nudge) +
+  scale_colour_manual(
+    values = c(VV65 = "#1F618D", VV131 = "#C0392B", VH65 = "grey40")
+  ) +
+  labs(x = "Cell size (m)", y = "AUC", colour = NULL) +
+  theme_bw(base_size = 9) +
+  theme(legend.position = "top", panel.grid.minor = element_blank())
+ggsave(
+  "03.outputs/figures/readme-cell-size.png",
+  width = 6.3, height = 3.2, dpi = 300
+)
+```
+
+<img src="../03.outputs/figures/readme-cell-size.png" width="100%" alt="Cell size">
+
+**Cell size** Area under the curve (AUC) of mean backscatter at 10, 30 and 90 m cells on the crown labels, with 95% bootstrap intervals. VV65 and VH65, ascending orbit 65; VV131, descending orbit 131.
+
 ## Severity strip
 
 ```r
@@ -837,6 +863,23 @@ write.csv(
 
 The median slope was -0.0031 dB per degree, from 92 of the 150 scenes ([`statewide_angle.csv`](../03.outputs/statewide_angle.csv)).
 
+```r
+ggplot(fits[!is.na(fits$scale), ], aes(scale)) +
+  geom_histogram(bins = 30, fill = "grey40") +
+  geom_vline(xintercept = angle_slope, linetype = "dashed") +
+  labs(x = "Slope (dB per degree)", y = "Scenes") +
+  theme_bw(base_size = 9) +
+  theme(panel.grid.minor = element_blank())
+ggsave(
+  "03.outputs/figures/readme-angle-slope.png",
+  width = 6.3, height = 3.2, dpi = 300
+)
+```
+
+<img src="../03.outputs/figures/readme-angle-slope.png" width="100%" alt="Angle slopes">
+
+**Angle slopes** Slope of VV backscatter on incidence angle in the 92 fitted scenes, with the median (dashed). dB, decibels.
+
 ## Mean backscatter
 
 ```r
@@ -917,6 +960,55 @@ write.csv(
 ```
 
 On 40 922 labelled cells, the threshold was -8.24 dB and the area under the curve was 0.87 ([`statewide_strip.csv`](../03.outputs/statewide_strip.csv)).
+
+```r
+strip_cells <- na.omit(data.frame(
+  VV = vv[lab_l],
+  class = ifelse(dead_l[lab_l], "Attacked", "Unattacked")
+))
+ggplot(strip_cells, aes(VV, fill = class)) +
+  geom_density(alpha = 0.6, colour = NA) +
+  geom_vline(xintercept = thr, linetype = "dashed") +
+  scale_fill_manual(values = c(Attacked = "#C0392B", Unattacked = "#1F618D")) +
+  labs(x = "Mean VV backscatter (dB)", y = "Density", fill = NULL) +
+  theme_bw(base_size = 9) +
+  theme(legend.position = "top", panel.grid.minor = element_blank())
+ggsave(
+  "03.outputs/figures/readme-backscatter.png",
+  width = 6.3, height = 3.2, dpi = 300
+)
+```
+
+<img src="../03.outputs/figures/readme-backscatter.png" width="100%" alt="Backscatter by class">
+
+**Backscatter by class** Mean VV backscatter of attacked and unattacked cells of the severity map, with the -8.24 dB threshold (dashed). dB, decibels.
+
+```r
+roc <- pROC::roc(
+  as.integer(dead_l[lab_l]), vv[lab_l],
+  direction = "<", quiet = TRUE
+)
+curve <- data.frame(x = 1 - roc$specificities, y = roc$sensitivities)
+chosen <- data.frame(
+  x = 1 - pooled_strip[["spec_VV"]], y = pooled_strip[["sens_VV"]]
+)
+ggplot(curve, aes(x, y)) +
+  geom_abline(linetype = "dotted") +
+  geom_path() +
+  geom_point(data = chosen, colour = "#C0392B", size = 2) +
+  coord_equal() +
+  labs(x = "1 - specificity", y = "Sensitivity") +
+  theme_bw(base_size = 9) +
+  theme(panel.grid.minor = element_blank())
+ggsave(
+  "03.outputs/figures/readme-roc.png",
+  width = 3.6, height = 3.6, dpi = 300
+)
+```
+
+<img src="../03.outputs/figures/readme-roc.png" width="60%" alt="Accuracy curve">
+
+**Accuracy curve** Receiver operating characteristic curve of mean VV backscatter on the severity map, with the -8.24 dB threshold (red). AUC = 0.87. AUC, area under the curve.
 
 ## Sensor diagnostics
 
@@ -1718,6 +1810,37 @@ utils::zip(
   flags = "-j -0"
 )
 ```
+
+```r
+classes <- c(
+  "No forest", "Forest, not susceptible", "Forest, susceptible",
+  "Forest, no radar scene"
+)
+view <- terra::ext(terra::vect(sf::st_buffer(strip_poly, 30000)))
+valley <- terra::crop(terra::rast("03.outputs/sbsa-v1/sbsa_class_v1.tif"), view)
+terra::coltab(valley) <- NULL
+levels(valley) <- data.frame(id = 1:4, class = classes)
+ggplot() +
+  tidyterra::geom_spatraster(data = valley, maxcell = 2e6) +
+  scale_fill_manual(
+    values = setNames(c("#f0f0f0", "#a1d99b", "#d7301f", "#9e9ac8"), classes),
+    na.translate = FALSE
+  ) +
+  geom_sf(data = strip_poly, fill = NA, colour = "#1F618D", linewidth = 0.6) +
+  ggspatial::annotation_scale(plot_unit = "m", text_cex = 0.7) +
+  coord_sf(expand = FALSE, datum = NA) +
+  labs(fill = NULL) +
+  theme_void(base_size = 9) +
+  theme(legend.position = "right")
+ggsave(
+  "03.outputs/figures/readme-class-map.png",
+  width = 6.3, height = 5.2, dpi = 300, bg = "white"
+)
+```
+
+<img src="../03.outputs/figures/readme-class-map.png" width="100%" alt="Class map">
+
+**Class map** Susceptibility classes at 90 m in the Susitna valley, with the severity map extent (blue).
 
 Public asset, `projects/srmurphy/assets/sbsa/sbsa_class_v1`, drawn in the [viewer](https://srmurphy.projects.earthengine.app/view/spruce-beetle-susceptibility-map).
 
