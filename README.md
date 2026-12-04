@@ -8,6 +8,30 @@ cd spruce-beetle-susceptibility-map
 quarto render 01.manuscript/manuscript-2026-11-26.qmd --to docx
 ```
 
+## Contents
+
+1. [Abstract](#abstract)
+2. [Setup](#setup)
+3. [Study area](#study-area)
+4. [Radar correction](#radar-correction)
+5. [Monthly samples](#monthly-samples)
+6. [Conifer cover](#conifer-cover)
+7. [Stand network](#stand-network)
+8. [Cell size](#cell-size)
+9. [Severity strip](#severity-strip)
+10. [Height and L-band](#height-and-l-band)
+11. [Forest mask](#forest-mask)
+12. [Angle slope](#angle-slope)
+13. [Mean backscatter](#mean-backscatter)
+14. [Threshold](#threshold)
+15. [Sensor diagnostics](#sensor-diagnostics)
+16. [Sentinel-2 comparison](#sentinel-2-comparison)
+17. [Model comparison](#model-comparison)
+18. [Matanuska-Susitna survey](#matanuska-susitna-survey)
+19. [Survey validation](#survey-validation)
+20. [Susceptible area](#susceptible-area)
+21. [Release](#release)
+
 ## Abstract
 
 In Alaska, the spruce beetle, *Dendroctonus rufipennis* (Kirby), killed the large, dominant spruce of a stand first. The United States Forest Service rated a stand’s hazard, its susceptibility to attack, from the tree diameter, basal area and spruce proportion measured in its field inventories. In 2012, the agency mapped this hazard across Alaska at a resolution of 240 m. Remote sensing studies of spruce beetle outbreaks mostly mapped the damage from optical imagery. Few studies assessed stand susceptibility before an outbreak arrived, and no studies were found that assessed it using radar. Sentinel-1 C-band backscatter from October 2014 to December 2016, recorded largely before the outbreak, was used to map stand susceptibility across Alaska at 90 m. The map was validated against mortality data of spruce crowns killed in the Susitna valley by 2021 and against beetle attack mapped by the Forest Service’s annual aerial detection survey. Before the outbreak, the backscatter coefficient (γ0) was higher in stands the beetle later attacked than in unattacked stands, -7.72 against -9.08 dB. On inventory plots in the Matanuska-Susitna Borough, dead white spruce were taller than live white spruce, 14.6 against 10.4 m, suggesting the radar recorded stand height before attack. Of the stands the beetle later attacked in the Susitna valley, the map had rated 88% susceptible. In the Susitna valley and in all three survey regions, it ranked stands better than the Forest Service hazard map. The map rated 18% of Alaska’s 446 963 km² of forest susceptible, showing managers which stands not yet attacked to protect first.
@@ -17,29 +41,6 @@ In Alaska, the spruce beetle, *Dendroctonus rufipennis* (Kirby), killed the larg
 **Figure 2** Study workflow of radar data (blue), training (dark blue), prediction (green), validation (dark green) and comparison data (grey), with τ the backscatter threshold.
 
 The code below is condensed from that manuscript.
-
-## Contents
-
-1. [Setup](#setup)
-2. [Study area](#study-area)
-3. [Radar correction](#radar-correction)
-4. [Monthly samples](#monthly-samples)
-5. [Conifer cover](#conifer-cover)
-6. [Stand network](#stand-network)
-7. [Cell size](#cell-size)
-8. [Severity strip](#severity-strip)
-9. [Height and L-band](#height-and-l-band)
-10. [Forest mask](#forest-mask)
-11. [Angle slope](#angle-slope)
-12. [Mean backscatter](#mean-backscatter)
-13. [Threshold](#threshold)
-14. [Sensor diagnostics](#sensor-diagnostics)
-15. [Sentinel-2 comparison](#sentinel-2-comparison)
-16. [Model comparison](#model-comparison)
-17. [Matanuska-Susitna survey](#matanuska-susitna-survey)
-18. [Survey validation](#survey-validation)
-19. [Susceptible area](#susceptible-area)
-20. [Release](#release)
 
 ## Setup
 
