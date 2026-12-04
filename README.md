@@ -1824,36 +1824,9 @@ utils::zip(
 )
 ```
 
-```r
-classes <- c(
-  "No forest", "Forest, not susceptible", "Forest, susceptible",
-  "Forest, no radar scene"
-)
-view <- terra::ext(terra::vect(sf::st_buffer(strip_poly, 30000)))
-valley <- terra::crop(terra::rast("03.outputs/sbsa-v1/sbsa_class_v1.tif"), view)
-terra::coltab(valley) <- NULL
-levels(valley) <- data.frame(id = 1:4, class = classes)
-ggplot() +
-  tidyterra::geom_spatraster(data = valley, maxcell = 2e6) +
-  scale_fill_manual(
-    values = setNames(c("#f0f0f0", "#a1d99b", "#d7301f", "#9e9ac8"), classes),
-    na.translate = FALSE
-  ) +
-  geom_sf(data = strip_poly, fill = NA, colour = "#1F618D", linewidth = 0.6) +
-  ggspatial::annotation_scale(plot_unit = "m", text_cex = 0.7) +
-  coord_sf(expand = FALSE, datum = NA) +
-  labs(fill = NULL) +
-  theme_void(base_size = 9) +
-  theme(legend.position = "right")
-ggsave(
-  "03.outputs/figures/readme-class-map.png",
-  width = 6.3, height = 5.2, dpi = 300, bg = "white"
-)
-```
+<a href="https://srmurphy.projects.earthengine.app/view/spruce-beetle-susceptibility-map"><img src="03.outputs/figures/earth-engine-app.png" width="100%" alt="Earth Engine app"></a>
 
-<img src="03.outputs/figures/readme-class-map.png" width="100%" alt="Class map">
-
-**Class map** Susceptibility classes at 90 m in the Susitna valley, with the severity map extent (blue).
+**Earth Engine app** Susceptibility classes at 90 m around Cook Inlet, Alaska.
 
 Public asset, `projects/srmurphy/assets/sbsa/sbsa_class_v1`, drawn in the [viewer](https://srmurphy.projects.earthengine.app/view/spruce-beetle-susceptibility-map).
 
